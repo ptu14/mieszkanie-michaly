@@ -6,7 +6,7 @@ ctrl.update_tag();s.frame_set(1)
 selected=[]
 for o in s.objects:
  if o.type!='MESH' or not o.visible_get() or o.hide_render:continue
- if not any(c.name[:2] in ('05','08','09','11','12','13','14') or c.name.startswith('O0') for c in o.users_collection):continue
+ if not any(c.name[:2] in ('05','08','09','11','12','13','14','15') or c.name.startswith('O0') for c in o.users_collection):continue
  selected.append(o)
  if o.parent and o.parent.name.startswith('Zawias'):
   o.parent.name='HingeKitchen' if 'kuchni' in o.parent.name else 'HingeLiving'

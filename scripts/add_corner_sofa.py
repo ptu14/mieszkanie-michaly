@@ -396,9 +396,9 @@ def build_sofa():
     # Place in living room top-left corner, facing +X (directly opposite the TV wall at X=5.05):
     # Left wall inner face is X=-0.017, top wall inner face is Y=6.753, floor top is Z=-0.003.
     # With +90 deg Z rotation:
-    #   local X=0..2.50 -> world Y=4.22..6.72 (leaving ~3 cm gap to top wall)
+    #   local X=0..2.50 -> world Y=4.10..6.60 (leaving ~15 cm clearance for north wall radiator)
     #   local Y=0..-1.57 -> world X=0.01..1.58 (leaving ~2.7 cm gap to left wall)
-    root.location = (0.01, 4.22, -0.003)
+    root.location = (0.01, 4.10, -0.003)
     root.rotation_euler = (0.0, 0.0, math.pi * 0.5)
 
     bpy.context.view_layer.update()

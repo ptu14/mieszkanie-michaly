@@ -12,7 +12,7 @@ walls=unary_union([rect(*r) for r in data['rectangles']])
 # Six internal doorways, in the same coordinates as the Blender Boolean cutters.
 cuts=[(425,251.672,431,284.266),(484.582,244,517.175,250),(596,254.266,602,286.859),(743,187.596,749,220.189),(346.057,357,378.652,364),(517.175,292,549.769,298)]
 walls=walls.difference(unary_union([rect(*r) for r in cuts]))
-furniture=[box(.58,-.65,4.50,-.04),box(3.83,-1.60,4.50,-.04),box(1.59,-2.543,2.99,-1.84),box(1.84,-4.343,2.74,-2.543),box(.01,-5.62,.96,-4.22),box(.01,-6.72,1.58,-5.62)]
+furniture=[box(.58,-.65,4.50,-.04),box(3.83,-1.60,4.50,-.04),box(1.59,-2.543,2.99,-1.84),box(1.84,-4.343,2.74,-2.543),box(.01,-5.50,.96,-4.10),box(.01,-6.60,1.58,-5.50),box(.536,-3.86,.68,-3.06),box(.61,-6.75,1.51,-6.61),box(5.22,-6.75,5.82,-6.61),box(9.09,-6.75,9.69,-6.61),box(12.74,-6.75,13.84,-6.61)]
 for x in [1.67,2.91]:
  for z in [-3.003,-3.883]:furniture.append(box(x-.25,z-.24,x+.25,z+.24))
 space=shell.difference(unary_union([walls,*furniture])).buffer(-.16)
