@@ -143,6 +143,10 @@ async function start(){
    m.transparent=true;m.opacity=.14;m.depthWrite=false;m.roughness=.22;m.metalness=.02;m.envMapIntensity=.22;
    o.castShadow=false;o.receiveShadow=false;return;
   }
+  if(mn.includes('Kathedral')){
+   m.transparent=true;m.opacity=.5;m.depthWrite=false;m.roughness=.38;m.envMapIntensity=.5;
+   o.castShadow=false;o.receiveShadow=false;return;
+  }
   o.castShadow=true;o.receiveShadow=true;
   if(!m)return;
   if(o.name.includes('soczewka')||mn.includes('Soczewka')){
