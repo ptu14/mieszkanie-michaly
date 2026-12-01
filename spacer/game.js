@@ -8,6 +8,7 @@ import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import tvSrc from './tv_screen.jpg';
 
 const $=id=>document.getElementById(id);
 const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
@@ -93,6 +94,8 @@ resize();onresize=resize;
 
 const keys=new Set(),ray=new T.Raycaster(),look=new T.Vector3(),v=new T.Vector3();
 let active=false,doors=[],solid=[],focus=null;
+// Interactive TV in the living-room builtin: aim at it and press E.
+const tvState={mesh:null,screen:null,light:null,focus:false,on:false,level:0};
 const canvas=renderer.domElement;
 function pause(){
  active=false;keys.clear();document.body.style.cursor='';
@@ -115,7 +118,7 @@ document.addEventListener('pointerlockchange',()=>{
  active=true;document.body.style.cursor='none';$('menu').hidden=true;$('hud').hidden=false;
 });
 onblur=()=>{if(active)pause()};
-onkeydown=e=>{if(!active)return;keys.add(e.code);if(e.code==='Escape')pause();if(['KeyE','KeyQ'].includes(e.code))e.preventDefault()};
+onkeydown=e=>{if(!active)return;keys.add(e.code);if(e.code==='KeyE'&&!e.repeat&&tvState.focus)tvState.on=!tvState.on;if(e.code==='Escape')pause();if(['KeyE','KeyQ'].includes(e.code))e.preventDefault()};
 onkeyup=e=>keys.delete(e.code);
 onmousemove=e=>{if(active&&document.pointerLockElement===canvas){camera.rotation.y-=e.movementX*.002;camera.rotation.x=T.MathUtils.clamp(camera.rotation.x-e.movementY*.002,-1.45,1.45)}};
 function hinge(o){while(o){if(doors.includes(o))return o;o=o.parent}return null}
@@ -161,20 +164,40 @@ async function start(){
    m.envMapIntensity=.7;
   }
  });
+ model.traverse(o=>{if(o.isMesh&&o.material?.name==='Zabudowa | TV ekran')tvState.mesh=o});
+ if(tvState.mesh){
+  const b=new T.Box3().setFromObject(tvState.mesh),size=b.getSize(new T.Vector3()),c=b.getCenter(new T.Vector3());
+  const tex=new T.TextureLoader().load(tvSrc);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();
+  const bezel=.01,screen=new T.Mesh(new T.PlaneGeometry(size.z-2*bezel,size.y-2*bezel),new T.MeshBasicMaterial({map:tex,color:0x000000,toneMapped:false}));
+  // Builtin faces -X (west, toward the sofa); the plane's normal is rotated onto -X.
+  screen.rotation.y=-Math.PI/2;screen.position.set(b.min.x-.002,c.y,c.z);screen.visible=false;
+  scene.add(screen);solid.push(screen);tvState.screen=screen;
+  tvState.light=new T.PointLight(0x9bb8ff,0,4.5,1.6);tvState.light.position.set(b.min.x-.7,c.y,c.z);scene.add(tvState.light);
+ }
  $('play').disabled=false;$('play').textContent='Wejdź do mieszkania';let prev=0;
  renderer.setAnimationLoop(time=>{let dt=Math.min(.04,(time-prev)/1000);prev=time;
   if(active){
    camera.getWorldDirection(look);ray.set(camera.position,look);ray.far=2.8;
    const hit=ray.intersectObjects(solid,false)[0];focus=hit?hinge(hit.object):null;
+   tvState.focus=!!hit&&!!tvState.mesh&&(hit.object===tvState.mesh||hit.object===tvState.screen);
    if(focus){const sign=focus===doors[0]?-1:1;
     // Hinges have Blender's converted Z axis; rotate around world up.
     focus.userData.angle=T.MathUtils.clamp((focus.userData.angle||0)+dt*65*(Number(keys.has('KeyE'))-Number(keys.has('KeyQ'))),0,90);
     if(!focus.userData.closed)focus.userData.closed=focus.quaternion.clone();
     focus.quaternion.copy(focus.userData.closed).premultiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),sign*T.MathUtils.degToRad(focus.userData.angle)));
     focus.updateMatrixWorld(true);}
-   $('hint').textContent=focus?'Drzwi balkonowe · '+Math.round(focus.userData.angle||0)+'°   |   Przytrzymaj E, aby otworzyć · Q, aby zamknąć':'WSAD · ruch     Mysz · widok     Esc · pauza';
+   $('hint').textContent=tvState.focus?'Telewizor · '+(tvState.on?'włączony':'wyłączony')+'   |   Naciśnij E, aby '+(tvState.on?'wyłączyć':'włączyć'):focus?'Drzwi balkonowe · '+Math.round(focus.userData.angle||0)+'°   |   Przytrzymaj E, aby otworzyć · Q, aby zamknąć':'WSAD · ruch     Mysz · widok     Esc · pauza';
    let a=Number(keys.has('KeyD'))-Number(keys.has('KeyA')),b=Number(keys.has('KeyW'))-Number(keys.has('KeyS'));const k=1.8*dt/Math.max(1,Math.hypot(a,b)),yaw=camera.rotation.y;
    move(k*(a*Math.cos(yaw)-b*Math.sin(yaw)),0);move(0,k*(-a*Math.sin(yaw)-b*Math.cos(yaw)))}
+  if(tvState.screen){
+   // Quick power-on ramp with a brief overshoot, slower fade when switching off.
+   const target=tvState.on?1:0;tvState.level+=(target-tvState.level)*Math.min(1,dt*(tvState.on?9:6));
+   if(Math.abs(target-tvState.level)<.003)tvState.level=target;
+   const flash=tvState.on?Math.max(0,1-tvState.level)*.6:0,l=tvState.level;
+   tvState.screen.visible=l>.004;tvState.screen.material.color.setScalar(Math.min(1.15,l*.92+flash));
+   tvState.screen.scale.y=tvState.on?Math.min(1,.04+l*1.6):1;
+   tvState.light.intensity=l*1.4;
+  }
   composer.render()});
 }
 start().catch(e=>{$('play').textContent='Błąd wczytywania: '+e.message;console.error(e)});
