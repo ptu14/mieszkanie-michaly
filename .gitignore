@@ -1,0 +1,6 @@
+.venv/
+spacer/node_modules/
+tmp/
+output/
+*.blend1
+.DS_Store
