@@ -1,5 +1,96 @@
 <img src="assets/icon.svg" width="64" height="64" alt="">
 
-# Mieszkanie Michaly
+# Mieszkanie 108 · spacer 3D i Meta Quest 3
 
-Created in [T3 Code](https://t3.codes).
+Obie wersje czytają [ten sam model GLB](docs/model/mieszkanie.glb), [mapę przejść](docs/model/navigation.json), [rozkład światła](docs/model/light.bin), [oświetlenie salonu](docs/model/salon-light.png) i [panoramę](docs/model/garden.hdr). Gotowy katalog [docs](docs/) można skopiować w całości na hosting statyczny HTTPS, również do podkatalogu. Strona główna uruchamia spacer 3D, a ścieżka `/vr/` prowadzi do WebXR. Przeglądarka z identyfikatorem `OculusBrowser` przechodzi automatycznie do VR.
+
+## Szybki start na Queście przez Wi-Fi
+
+Połącz komputer i gogle z tą samą zaufaną siecią Wi-Fi. Na komputerze z Node.js i OpenSSL uruchom w katalogu projektu
+
+```sh
+npm --prefix spacer run wifi
+```
+
+W przeglądarce Questa wpisz adres HTTPS z wiersza **Meta Quest 3** razem z portem i końcówką `/vr/`. Wybierz **Wejdź do VR**. Zaznaczenie **Wyższa ostrość w VR** przed wejściem podnosi rozdzielczość z 80% do 100% rozmiaru zalecanego przez WebXR i zmniejsza rozmycie peryferyjne. Przy spadku płynności wyjdź z sesji i odznacz tę opcję. Tryb deweloperski i kabel są zbędne. Na komputerze możesz równolegle otworzyć **https://localhost:8443/**.
+
+Serwer tworzy własny certyfikat w `tmp/https`. Jeśli przeglądarka wyświetli ostrzeżenie, sprawdź, czy adres zgadza się z podanym przez serwer. Dla tego adresu wybierz opcje zaawansowane i przejdź do strony. [Instrukcja Meta dla sieci lokalnej](https://developers.meta.com/vr/documentation/web/webxr-first-steps/).
+
+Urządzenia w tej sieci mogą pobrać model bez logowania. Po zakończeniu testów zatrzymaj serwer przez Ctrl+C. Po zmianie adresu IP komputera uruchom go ponownie. W razie potrzeby ustaw zmienne `WIFI_IP` i `PORT`. Po zmianach w kodzie wykonaj `npm --prefix spacer run build` i odśwież stronę w goglach.
+
+## Opcjonalne połączenie przez USB
+
+Na komputerze z Node.js uruchom w katalogu projektu poniższą komendę. Podłącz jedne gogle z włączonym trybem deweloperskim i zaakceptuj debugowanie USB w goglach. Potrzebne jest ADB z Android SDK w PATH, w standardowym katalogu Android Studio na macOS lub pod ścieżką ustawioną w zmiennej `ADB`.
+
+```sh
+npm --prefix spacer run quest
+```
+
+Skrypt serwuje tylko pliki spaceru pod adresem lokalnym, tworzy tunel USB i próbuje otworzyć przeglądarkę Questa. Jeśli nie otworzy się automatycznie, wpisz w niej **http://127.0.0.1:8080/vr/**. Kliknij **Wejdź do VR** i zezwól na uruchomienie sesji. Zostaw proces uruchomiony na czas testu. Ctrl+C kończy serwer i usuwa przekierowanie. Zmienna `PORT` pozwala wybrać inny port.
+
+Przy połączeniu bezprzewodowym otwórz na goglach adres HTTPS swojego hostingu. Zwykłe HTTP pod adresem IP komputera w sieci Wi-Fi nie zapewnia [bezpiecznego kontekstu wymaganego przez WebXR](https://developer.mozilla.org/en-US/docs/Web/API/XRSystem/requestSession).
+
+## Sterowanie
+
+| Czynność | Quest 3 · kontrolery Touch | Komputer |
+| --- | --- | --- |
+| Chodzenie | Lewy drążek względem kierunku spojrzenia | WASD lub strzałki |
+| Rozglądanie | Głowa i prawy drążek w bok co 30° | Mysz |
+| Otwieranie i zamykanie drzwi | Wskaż skrzydło lub klamkę i naciśnij spust | E lub klik |
+| Szafki, witryny i szuflady | Wskaż front i naciśnij spust | E lub klik |
+| Przenoszenie | Wskaż mebel, przytrzymaj boczny chwyt i poruszaj kontrolerem | G i ruch myszy |
+| Obrót mebla | W trakcie chwytu wychyl prawy drążek w bok co 15° | R |
+| Odległość mebla | W trakcie chwytu prawy drążek do przodu lub do tyłu | Kółko myszy |
+| Odłożenie | Puść chwyt | G |
+| Włączanie i gaszenie lamp | A na prawym kontrolerze | L |
+
+W VR turkusowy promień wskazuje szafkę lub szufladę, a złoty wskazuje drzwi lub ruchomy mebel. Aby zamknąć drzwiczki, możesz też wskazać otwarte wnętrze szafki. Zielony obrys pokazuje dozwolone miejsce, czerwony oznacza kolizję. Przy kolizji mebel pozostaje w ostatnim dozwolonym położeniu. Meble przesuwają się po podłodze. Możesz przestawiać cztery krzesła osobno, fotel biurowy, stół z wazonem, stolik kawowy i roślinę. Działa też pięć drzwi z klamkami, w tym drzwi do schowka gospodarczego. Na komputerze Esc otwiera menu.
+
+Model ma 66 otwieranych elementów zabudowy. W salonie i kuchni jest ich 31. Kolejnych 35 znajdują się w przedpokoju, pokojach dziecięcych, sypialni, gabinecie i łazience. Wśród nich jest dwanaście szuflad i przeszklony front podnoszony nad biurkiem w pokoju dziecięcym. W holu i sypialni otwórz skrzydło szafy i wskaż wewnętrzną szufladę. Drugie skrzydło otworzy się automatycznie. Przy zamykaniu szafy szuflada wsunie się pierwsza. Ruch można odwrócić w trakcie otwierania.
+
+Układ zapisuje się po odłożeniu mebla albo po użyciu drzwi, szafki lub szuflady w pamięci lokalnej przeglądarki. Obie wersje odczytują ten sam zapis w jednym profilu pod tym samym adresem, protokołem i portem. Komputer i gogle mają oddzielne zapisy. **Resetuj układ** przywraca ustawienie projektanta.
+
+## Światło i materiały
+
+Kopiuj cały katalog `docs/model`. Plik `light.bin` zawiera skompresowaną siatkę próbek odległych od siebie o 5 cm. Zawiera światło dzienne, światło lamp, zacienienie wnęk i bezpośrednie słońce. Serwer powinien przekazać zawartość pliku w postaci binarnej. Dekompresję gzip wykonuje aplikacja.
+
+[Skrypt Cycles](spacer/model/salon-bake.py) oblicza oddzielnie światło dzienne i światło lamp, z maksymalnie czterema odbiciami rozproszonymi. Oba wyniki zapisuje w `salon-light.png`. [Shader](spacer/shared/salon-light.js) nakłada je na podłogę, dywan, sufit i ściany przy oknach salonu. Do obliczeń służy uproszczona scena ze stałą zabudową i kanapą. Zmiany obrysu tych brył, opraw lub okien trzeba odzwierciedlić w skrypcie i ponownie uruchomić eksport.
+
+Po przestawieniu mebel pobiera oświetlenie w nowym miejscu. Miękkie cienie pod meblami przesuwają się razem z nimi. Na komputerze dodatkowo działają dynamiczne cienie kierunkowe i lustra. W VR odbicia powstają podczas ładowania sceny. Zmieniają się wraz z kierunkiem patrzenia, ale nie pokazują późniejszych zmian ustawienia mebli, drzwi ani lamp.
+
+Widok za oknami jest poglądowy. Panorama [Residential Garden, Greg Zaal, Poly Haven](https://polyhaven.com/a/residential_garden) ma licencję CC0. Własną panoramę sferyczną HDR w proporcjach 2:1 można zapisać jako `docs/model/garden.hdr`. Po zmianie przebuduj też wersję offline.
+
+[Wykończenie](spacer/model/finishes.py) koryguje przypisania materiałów ze SketchUpa i dodaje m.in. listwy, oświetlenie, baterię kuchenną oraz tekstylia. Dodatkowe detale i barwy światła stanowią wizualną interpretację projektu. [Meble salonu](spacer/model/lounge.py) mają profilowane krawędzie, szwy i zaokrąglone klosze. [Zabudowa salonu i kuchni](spacer/model/joinery.py) ma osobne drzwi i szuflady z własnymi punktami obrotu i kierunkami wysuwu. [Pozostałe szafy i szafki](spacer/model/storage.py) wykorzystują oryginalne fronty i uchwyty tam, gdzie stanowią osobne obiekty. Układ niewidocznych w projekcie półek i okuć jest orientacyjny. Przestawione meble nie blokują otwierania frontów. Fotel w gabinecie jest odsunięty o 21 cm, żeby w ustawieniu początkowym zmieściła się wysunięta szuflada. Sprzęt AGD pozostaje nieruchomy. Oryginalny plik Blendera pozostaje bez zmian.
+
+## Uruchomienie i rozwój
+
+Gotowy spacer 3D można otworzyć na komputerze pod **http://127.0.0.1:8080/** po uruchomieniu `npm --prefix spacer start`. Do otwarcia bez serwera służy pojedynczy plik `output/Spacer projektanta 3D.html`, tworzony przy budowaniu projektu.
+
+```sh
+cd spacer
+npm ci
+npm run build
+npm test
+npm run test:browser
+```
+
+Test przeglądarkowy domyślnie używa Chrome na macOS. Na innym systemie ustaw `CHROME` na ścieżkę do przeglądarki. Symulacja sprawdza stereo, wejście i powrót z sesji. Płynność i wygodę sterowania trzeba ocenić na fizycznych goglach.
+
+| Katalog | Zawartość |
+| --- | --- |
+| [spacer/model](spacer/model/) | Eksport z Blendera, punkty obrotu, metadane interakcji i odcinki ścian do optymalizacji VR |
+| [spacer/shared](spacer/shared/) | Ładowanie GLB, wybieranie obiektów, ruch, kolizje, otwieranie drzwi i szafek oraz zapis układu |
+| [spacer/desktop](spacer/desktop/) | Klawiatura i mysz, cienie, odbicia i oświetlenie |
+| [spacer/vr](spacer/vr/) | Sesja WebXR, ruch względem głowy, oba kontrolery i uproszczone renderowanie |
+| [docs/model](docs/model/) | Wspólny model GLB, nawigacja, oświetlenie i panorama HDR |
+
+### Zmiana modelu lub dodanie mebla
+
+Do zmian sterowania wystarczą gotowe pliki w `docs/model`. Do ponownego eksportu potrzebny jest lokalny plik `output/Spacer po mieszkaniu.blend` ze sceną `Spacer po mieszkaniu`, Blender i natywny gltfpack z obsługą WebP. Eksport sprawdzono w Blenderze 4.3.2 z gltfpack 1.3. W razie potrzeby ustaw ścieżki programów w zmiennych `BLENDER` i `GLTFPACK`.
+
+1. W [export.py](spacer/model/export.py) dodaj wywołanie `group` ze stabilną nazwą, środkiem XY w metrach, listą części, `kind="furniture"`, etykietą `label` i wymiarami podstawy `footprint=[szerokość, głębokość]`. Punkt obrotu leży na podłodze. Drzwi używają `kind="door"` i kąta `angle` w stopniach. Dla szafek funkcja `cabinet` przyjmuje listę obiektów Blendera i kąt `angle` albo wektor wysuwu `slide=(dx, dy)` w metrach. Dla poziomego zawiasu wzdłuż osi Y Blendera ustaw wysokość w metrach przez `lift` oraz `axis="z"` w układzie eksportu. Nie zmieniaj nazw istniejących węzłów, jeśli mają działać wcześniejsze zapisy.
+2. Przy zmianie ścian lub drzwi zaktualizuj odcinki ścian i granice pokoi w [partitions.js](spacer/model/partitions.js). Po przesunięciu okien lub opraw zmień pozycje źródeł w [bake.js](spacer/model/bake.js). Położenie luster określa [designer-mirrors.json](spacer/model/designer-mirrors.json).
+3. Z katalogu `spacer` wykonaj `npm run model && npm run build`. Eksporter przelicza mapę przejść i oświetlenie. Nawigacja uwzględnia zamknięte szafki, a po otwarciu także ich ruchome części. Siatka światła pomija ruchome obiekty. [Skrypt pakowania](spacer/model/textures.js) zachowuje większe tekstury wykończeń i mniejsze tekstury drobnych przedmiotów. Lista materiałów korzystających z większej rozdzielczości znajduje się w tym skrypcie.
+4. Sprawdź testy i dostosuj oczekiwaną liczbę elementów w [apartment.test.js](spacer/test/apartment.test.js) i [cabinets.test.js](spacer/test/cabinets.test.js). Na goglach sprawdź oba chwyty, ruch przez każde drzwi, obrót po fizycznym kroku w bok, odłożenie przy ścianie i powrót z menu systemowego.
+
+Starszy spacer z `game.js` i panoramy 360° mają odrębne skrypty. Polecenie `npm run build` buduje obie wersje spaceru projektanta.
