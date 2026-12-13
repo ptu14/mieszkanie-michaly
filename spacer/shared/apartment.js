@@ -4,7 +4,10 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { MeshBVH, acceleratedRaycast } from 'three-mesh-bvh';
 
-export const start = { x: 30.17, z: -7.95, yaw: 2.65 };
+export const showThermomix = new URLSearchParams(globalThis.location?.search).get('pokaz') === 'thermomix';
+export const start = showThermomix
+  ? {x: 29, z: -4.01, yaw: -2.19, pitch: -.36}
+  : {x: 30.17, z: -7.95, yaw: 2.65, pitch: -.23};
 export const turnStep = Math.PI / 12;
 const storageKey = 'mieszkanie-interaktywne-v1';
 
@@ -56,6 +59,7 @@ export class Apartment {
   #interiors = new Map();
   #covers = new Map();
   #trays = new Map();
+  #runners = new Map();
   #moving = new Map();
   #fixed = [];
   #walls = [];
@@ -76,7 +80,7 @@ export class Apartment {
         data.openAngle = T.MathUtils.degToRad(data.angle ?? 0);
         data.axis ??= 'y';
         data.anchor = node.position.clone();
-        data.travel = new T.Vector3(data.slide?.[0] ?? 0, 0, data.slide?.[1] ?? 0);
+        data.travel = new T.Vector3(data.slide?.[0] ?? 0, data.rise ?? 0, data.slide?.[1] ?? 0);
         data.target = data.progress = 0;
         // The hinge, rather than the centre of the door, is the origin.
         // Imported leaves may have rotated local axes. Use their actual vertices
@@ -92,9 +96,13 @@ export class Apartment {
         this.furniture.push(node);
       } else return;
       node.traverse(child => {
+        if (child.userData.travelRatio != null) {
+          this.#runners.set(node, {child, start:child.position.clone()});
+        }
         if (!child.isMesh) return;
         this.#moving.set(child, node);
-        if (data.kind === 'cabinet' && /^(Dno szuflady|Korpus satynowy|Okucia niklowane)$/.test(child.material.name)) {
+        if (data.kind === 'cabinet' && !data.linked && !data.rise &&
+            /^(Dno szuflady|Korpus satynowy|Okucia niklowane)$/.test(child.material.name)) {
           if (!this.#interiors.has(node)) this.#interiors.set(node, []);
           this.#interiors.get(node).push(child);
         }
@@ -105,6 +113,12 @@ export class Apartment {
       const covers = tray.userData.behind.split(' ').map(name => root.getObjectByName(name));
       this.#covers.set(tray, covers);
       for (const leaf of covers) this.#trays.set(leaf, tray);
+      if (tray.userData.linked) {
+        // Skip the high-detail appliance behind its opaque front on Quest.
+        const hidden = [];
+        tray.traverse(child => { if (child.isMesh) hidden.push(child); });
+        this.#interiors.set(covers[0],hidden);
+      }
     }
     this.#meshes = [...this.#moving.keys()];
     root.traverse(mesh => {
@@ -130,7 +144,11 @@ export class Apartment {
     for (const node of this.#openings) {
       const group = node.userData.kind === 'door' ? saved?.doors : saved?.cabinets;
       node.userData.target = group?.[node.name] === true ? 1 : 0;
-      if (this.#covers.get(node)?.some(leaf => !group?.[leaf.name])) node.userData.target = 0;
+      const covers = this.#covers.get(node);
+      if (covers) {
+        const clear = covers.every(leaf => group?.[leaf.name] === true);
+        if (!clear || node.userData.linked) node.userData.target = Number(clear);
+      }
       this.#setOpening(node, node.userData.target);
     }
     for (const item of this.furniture) {
@@ -223,7 +241,7 @@ export class Apartment {
     // through the original doorway also closes that cabinet.
     for (const cabinet of this.cabinets) {
       const {target, travel, recess} = cabinet.userData;
-      if (!cabinet.visible || !target || travel.lengthSq() || !ray.ray.intersectBox(recess,hitPoint)) continue;
+      if (!cabinet.visible || !target || travel.x || travel.z || !ray.ray.intersectBox(recess,hitPoint)) continue;
       if (ref && this.#trays.get(cabinet) === ref) continue;
       const d = ray.ray.origin.distanceTo(hitPoint);
       if (d >= ray.near && d < distance) {
@@ -240,23 +258,32 @@ export class Apartment {
 
   toggleDoor(target) {
     if (this.held || (target?.kind !== 'door' && target?.kind !== 'cabinet')) return;
-    const data = target.ref.userData;
+    // A linked pull-out has one control on the fascia, appliance and tray.
+    const ref = target.ref.userData.linked ? this.#covers.get(target.ref)[0] : target.ref;
+    const data = ref.userData;
     data.target = 1 - data.target;
     // Both leaves must clear the full width of a wardrobe drawer. Closing
     // either one retracts the tray before the leaf starts to rotate.
-    const tray = this.#trays.get(target.ref);
-    if (tray && !data.target) tray.userData.target = 0;
+    const tray = this.#trays.get(ref);
+    if (tray && (!data.target || tray.userData.linked)) tray.userData.target = data.target;
     if (data.target) {
-      for (const cover of this.#covers.get(target.ref) ?? []) cover.userData.target = 1;
+      for (const cover of this.#covers.get(ref) ?? []) cover.userData.target = 1;
     }
     this.#save();
   }
 
-  #setOpening(node, progress) {
+  #setOpening(node, phase) {
     const data = node.userData;
+    data.phase = phase;
+    const progress = data.duration ? T.MathUtils.smoothstep(phase, 0, 1) : phase;
     data.progress = progress;
     node.rotation[data.axis] = progress * data.openAngle;
     node.position.copy(data.anchor).addScaledVector(data.travel, progress);
+    const runner = this.#runners.get(node);
+    if (runner) {
+      // The centre channels ride inside the moving tray's coordinate system.
+      runner.child.position.copy(runner.start).addScaledVector(data.travel, (runner.child.userData.travelRatio-1)*progress);
+    }
     node.updateMatrixWorld(true);
     data.bounds.copy(data.recess).translate(nearest.copy(data.anchor).negate()).applyMatrix4(node.matrix);
     // Opaque fronts fully enclose the hardware and drawer boxes at rest.
@@ -276,11 +303,12 @@ export class Apartment {
   animate(dt) {
     let changed = false;
     for (const node of this.#openings) {
-      const {target,progress} = node.userData;
-      if (progress === target) continue;
+      const {target,phase,duration} = node.userData;
+      if (phase === target) continue;
       if (target && this.#covers.get(node)?.some(cover => cover.userData.progress < 1)) continue;
       if (!target && this.#trays.get(node)?.userData.progress) continue;
-      const next = T.MathUtils.damp(progress, target, 9, dt);
+      const next = duration ? T.MathUtils.clamp(phase + (target ? dt : -dt)/duration, 0, 1)
+        : T.MathUtils.damp(phase, target, 9, dt);
       this.#setOpening(node, Math.abs(next - target) < .0001 ? target : next);
       changed = true;
     }

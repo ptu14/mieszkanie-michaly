@@ -33,11 +33,12 @@ function approach(home, panel) {
   }
 }
 
-test('every cabinet has an exposed moving face and an independent reversible pivot or slide', async () => {
+test('each independent cabinet has an exposed moving face and a reversible pivot or slide', async () => {
   const home = await loadModel();
-  assert.equal(home.cabinets.length,66);
+  assert.equal(home.cabinets.length,68);
   assert.equal(new Set(home.cabinets.map(item => item.name)).size,home.cabinets.length);
   for (const panel of home.cabinets) {
+    if (panel.name.startsWith('Thermomix_')) continue; // Coupled mechanism tested below.
     const {openAngle,anchor,travel} = panel.userData;
     assert.notEqual(!!openAngle,!!travel.lengthSq(),panel.name);
     const covers = panel.userData.behind?.split(' ').map(name => home.root.getObjectByName(name)) ?? [];
@@ -66,6 +67,57 @@ test('every cabinet has an exposed moving face and an independent reversible piv
   }
 });
 
+test('Thermomix lifts, extends and retracts in order from a walkable spot, including reversals', async () => {
+  const home = await loadModel();
+  const front = home.root.getObjectByName('Thermomix_Front');
+  const tray = home.root.getObjectByName('Thermomix_Taca');
+  const robot = tray.getObjectByName('Robot_Thermomix');
+  const runners = tray.getObjectByName('Prowadnice_Thermomix');
+  const box = obj => new T.Box3().setFromObject(obj,true);
+  const eye = new T.Vector3(29,1.58,-4.01);
+  assert.ok(home.canStand(eye.x,eye.z));
+  const aim = (x,h,z) => home.pick(new T.Raycaster(eye,new T.Vector3(x,h,z).sub(eye).normalize(),0,2.6));
+  const fascia = () => aim(30.03,1.10,-3.288);
+  const bowl = () => aim(29.76,1.07,-3.29);
+  const closed = box(robot), rail = box(runners);
+  assert.ok(closed.min.x > box(front).max.x && closed.max.x < 30.63);
+  assert.ok(Math.abs(closed.min.y - box(tray.getObjectByName('Taca_Thermomix')).max.y) < .001);
+  assert.equal(fascia()?.ref,front);
+  home.toggleDoor(fascia());
+  home.animate(.45);
+  assert.ok(front.userData.progress > 0 && front.userData.progress < 1);
+  assert.equal(tray.userData.progress,0);
+  home.toggleDoor(fascia());
+  home.animate(.6);
+  assert.equal(front.userData.progress,0);
+  home.toggleDoor(fascia());
+  for (let i=0;i<140;i++) {
+    home.animate(1/60);
+    if (tray.userData.progress) assert.ok(box(front).min.y > closed.max.y);
+  }
+  assert.equal(tray.userData.progress,1);
+  assert.ok(Math.abs(box(robot).min.x - closed.min.x + .58) < .0001);
+  assert.ok(Math.abs(box(runners).min.x - rail.min.x + .29) < .0001);
+  assert.equal(bowl()?.ref,tray);
+  assert.equal(aim(29.75,.885,-3.54)?.ref,tray);
+  home.toggleDoor(bowl());
+  home.animate(.5);
+  assert.equal(front.userData.progress,1);
+  const mid = tray.userData.progress;
+  assert.ok(mid > 0 && mid < 1);
+  home.toggleDoor(fascia());
+  home.animate(.2);
+  assert.ok(tray.userData.progress > mid);
+  home.toggleDoor(fascia());
+  for (let i=0;i<140;i++) {
+    home.animate(1/60);
+    if (front.userData.progress < 1) assert.equal(tray.userData.progress,0);
+  }
+  assert.equal(front.userData.progress,0);
+  assert.ok(box(robot).equals(closed) && box(runners).equals(rail));
+  assert.equal(bowl()?.ref,front);
+});
+
 test('cabinet state survives a reload, independently of doors and furniture', async () => {
   let saved = JSON.stringify({doors:{Drzwi_03:true}});
   globalThis.localStorage = {getItem: () => saved, setItem: (_, value) => saved = value};
@@ -73,6 +125,8 @@ test('cabinet state survives a reload, independently of doors and furniture', as
     const home = await loadModel();
     const names = ['Witryna_01','RTV_02','KuchniaGora_08','Wyspa_Szuflada','WitrynkaDziecieca_01','SzafaHol_06','SzafkaUmywalkowa_01'];
     for (const name of names) home.toggleDoor({kind:'cabinet',ref:home.root.getObjectByName(name)});
+    home.toggleDoor({kind:'cabinet',ref:home.root.getObjectByName('Thermomix_Front')});
+    names.push('Thermomix_Front','Thermomix_Taca');
     const restored = await loadModel();
     assert.equal(restored.root.getObjectByName('Drzwi_03').userData.progress,1);
     for (const panel of restored.cabinets)

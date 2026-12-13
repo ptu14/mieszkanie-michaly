@@ -64,7 +64,7 @@ async function init() {
     rig.position.set(origin.x, 0, origin.z);
     rig.rotation.y = start.yaw;
     camera.position.set(0, 1.58, 0);
-    camera.rotation.set(-.23, 0, 0);
+    camera.rotation.set(start.pitch, 0, 0);
     camera.aspect = innerWidth / innerHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(innerWidth, innerHeight, false);

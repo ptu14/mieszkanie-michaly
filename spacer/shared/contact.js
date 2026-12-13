@@ -1,6 +1,6 @@
 import * as T from 'three';
 
-// Project soft contact onto parquet and the 19 mm rug. Keep these out of the
+// Project soft contact onto supporting surfaces. Keep these out of the
 // apartment hierarchy so they never affect picking, bounds or collision tests.
 function footprint(w, d, feet = [], falloff = .18, strength = .28) {
   const size = 128;
@@ -32,6 +32,14 @@ export function contactShadows(scene, home) {
   scene.add(shadows);
   const chair = footprint(.20,.20,[[.22,-.17],[.18,.21],[-.18,-.21],[-.22,.17]],.21,.18);
   const moving = [];
+  const tray = home.root.getObjectByName('Thermomix_Taca');
+  if (tray) {
+    moving.push(
+      {item:tray, patch:footprint(.51,.49,[],.037,.42), x:.281, y:.851},
+      {item:tray, patch:footprint(.205,.194,[],.063,.45), x:.278, y:.887}
+    );
+    for (const {patch} of moving) shadows.add(patch);
+  }
   for (const item of home.furniture) {
     let patch;
     switch (item.name) {
@@ -53,8 +61,9 @@ export function contactShadows(scene, home) {
   }
   scene.onBeforeRender = () => {
     shadows.visible = !scene.overrideMaterial;
-    for (const {patch,item} of moving) {
-      patch.position.set(item.position.x,.022,item.position.z);
+    for (const {patch,item,x=0,y=.022} of moving) {
+      patch.visible = item.visible;
+      patch.position.set(item.position.x+x,y,item.position.z);
       patch.rotation.y = item.rotation.y;
       patch.updateMatrixWorld();
     }

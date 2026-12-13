@@ -47,9 +47,17 @@ Przy połączeniu bezprzewodowym otwórz na goglach adres HTTPS swojego hostingu
 
 W VR turkusowy promień wskazuje szafkę lub szufladę, a złoty wskazuje drzwi lub ruchomy mebel. Aby zamknąć drzwiczki, możesz też wskazać otwarte wnętrze szafki. Zielony obrys pokazuje dozwolone miejsce, czerwony oznacza kolizję. Przy kolizji mebel pozostaje w ostatnim dozwolonym położeniu. Meble przesuwają się po podłodze. Możesz przestawiać cztery krzesła osobno, fotel biurowy, stół z wazonem, stolik kawowy i roślinę. Działa też pięć drzwi z klamkami, w tym drzwi do schowka gospodarczego. Na komputerze Esc otwiera menu.
 
-Model ma 66 otwieranych elementów zabudowy. W salonie i kuchni jest ich 31. Kolejnych 35 znajdują się w przedpokoju, pokojach dziecięcych, sypialni, gabinecie i łazience. Wśród nich jest dwanaście szuflad i przeszklony front podnoszony nad biurkiem w pokoju dziecięcym. W holu i sypialni otwórz skrzydło szafy i wskaż wewnętrzną szufladę. Drugie skrzydło otworzy się automatycznie. Przy zamykaniu szafy szuflada wsunie się pierwsza. Ruch można odwrócić w trakcie otwierania.
+Model ma 68 ruchomych elementów zabudowy. W salonie i kuchni są 33, w tym front i podstawka schowka na Thermomix. Kolejnych 35 znajdują się w przedpokoju, pokojach dziecięcych, sypialni, gabinecie i łazience. Wśród nich jest dwanaście szuflad i przeszklony front podnoszony nad biurkiem w pokoju dziecięcym. W holu i sypialni otwórz skrzydło szafy i wskaż wewnętrzną szufladę. Drugie skrzydło otworzy się automatycznie. Przy zamykaniu szafy szuflada wsunie się pierwsza. Ruch można odwrócić w trakcie otwierania.
 
 Układ zapisuje się po odłożeniu mebla albo po użyciu drzwi, szafki lub szuflady w pamięci lokalnej przeglądarki. Obie wersje odczytują ten sam zapis w jednym profilu pod tym samym adresem, protokołem i portem. Komputer i gogle mają oddzielne zapisy. **Resetuj układ** przywraca ustawienie projektanta.
+
+## Schowek na Thermomix
+
+[Otwórz pokaz w przeglądarce](https://ptu14.github.io/mieszkanie-michaly/?pokaz=thermomix) albo [zacznij spacer przy szafce w VR](https://ptu14.github.io/mieszkanie-michaly/vr/?pokaz=thermomix). Na komputerze i telefonie pokaz jest też dostępny w menu pod nazwą **Schowek na Thermomix**. Przyciski **Wysuń** i **Schowaj** sterują tym samym meblem co w spacerze.
+
+Szafka jest na końcu blatu przy płycie grzewczej. Wskaż drewniany front i naciśnij **E**, kliknij lub użyj spustu w goglach. Front podniesie się do kieszeni w zabudowie, po czym podstawka z urządzeniem wyjedzie na blat. Wskaż Thermomix, podstawkę lub otwartą wnękę i powtórz czynność, aby schować urządzenie. Możesz odwrócić ruch w dowolnej chwili.
+
+W wizualizacji przyjęto pionowy przesuw frontu o 52,7 cm i wysuw podstawki o 58 cm. Środkowa część prowadnicy przesuwa się o 29 cm. To poglądowy wariant mechanizmu dopasowany do wnęki w modelu.
 
 ## Wypróbuj kolory
 
@@ -75,7 +83,7 @@ Po przestawieniu mebel pobiera oświetlenie w nowym miejscu. Miękkie cienie pod
 
 Widok za oknami jest poglądowy. Panorama [Residential Garden, Greg Zaal, Poly Haven](https://polyhaven.com/a/residential_garden) ma licencję CC0. Własną panoramę sferyczną HDR w proporcjach 2:1 można zapisać jako `docs/model/garden.hdr`. Po zmianie przebuduj też wersję offline.
 
-[Wykończenie](spacer/model/finishes.py) koryguje przypisania materiałów ze SketchUpa i dodaje m.in. listwy, oświetlenie, baterię kuchenną oraz tekstylia. Dodatkowe detale i barwy światła stanowią wizualną interpretację projektu. [Meble salonu](spacer/model/lounge.py) mają profilowane krawędzie, szwy i zaokrąglone klosze. [Zabudowa salonu i kuchni](spacer/model/joinery.py) ma osobne drzwi i szuflady z własnymi punktami obrotu i kierunkami wysuwu. [Pozostałe szafy i szafki](spacer/model/storage.py) wykorzystują oryginalne fronty i uchwyty tam, gdzie stanowią osobne obiekty. Układ niewidocznych w projekcie półek i okuć jest orientacyjny. Przestawione meble nie blokują otwierania frontów. Fotel w gabinecie jest odsunięty o 21 cm, żeby w ustawieniu początkowym zmieściła się wysunięta szuflada. Sprzęt AGD pozostaje nieruchomy. Oryginalny plik Blendera pozostaje bez zmian.
+[Wykończenie](spacer/model/finishes.py) koryguje przypisania materiałów ze SketchUpa i dodaje m.in. listwy, oświetlenie, baterię kuchenną oraz tekstylia. Dodatkowe detale i barwy światła stanowią wizualną interpretację projektu. [Meble salonu](spacer/model/lounge.py) mają profilowane krawędzie, szwy i zaokrąglone klosze. [Zabudowa salonu i kuchni](spacer/model/joinery.py) ma osobne drzwi i szuflady z własnymi punktami obrotu i kierunkami wysuwu. [Pozostałe szafy i szafki](spacer/model/storage.py) wykorzystują oryginalne fronty i uchwyty tam, gdzie stanowią osobne obiekty. Układ niewidocznych w projekcie półek i okuć jest orientacyjny. Przestawione meble nie blokują otwierania frontów. Fotel w gabinecie jest odsunięty o 21 cm, żeby w ustawieniu początkowym zmieściła się wysunięta szuflada. Poza Thermomixem sprzęt AGD pozostaje nieruchomy. Oryginalny plik Blendera pozostaje bez zmian.
 
 ## Uruchomienie i rozwój
 

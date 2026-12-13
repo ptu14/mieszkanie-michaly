@@ -33,7 +33,7 @@ function fakeXR() {
       const session = this;
       return requestAnimationFrame(time => {
         const frame = {session, getPose: () => ({transform: {
-          position: {x:.32, y:1.28, z:-.13}, orientation: {x:0,y:0,z:0,w:1}
+          position: session.hand ?? {x:.32, y:1.28, z:-.13}, orientation: {x:0,y:0,z:0,w:1}
         }}), getViewerPose: () => ({views, transform: {
           position: {x:0, y:1.65, z:0}, orientation: {x:0, y:0, z:0, w:1}
         }})};
@@ -154,11 +154,35 @@ function fakeXR() {
     await page.click('#finish-done');
     await page.locator('#reset').click();
     await page.waitForFunction(() => !localStorage.getItem('mieszkanie-interaktywne-v1'));
+    await page.goto(base+'?pokaz=thermomix');
+    await page.click('#appliance-toggle');
+    await page.waitForFunction(() => document.querySelector('#appliance-state').textContent === 'Na blacie');
+    assert.ok((await saved()).cabinets.Thermomix_Taca);
+    await page.keyboard.press('e');
+    await page.waitForFunction(() => document.querySelector('#appliance-state').textContent === 'Schowany w szafce');
+    await page.keyboard.press('Escape');
+    await page.click('#quest');
+    await page.waitForURL(base+'vr/?pokaz=thermomix');
+    await page.click('#play:enabled');
+    await page.waitForFunction(() => window.framesXR >= 3);
+    await page.evaluate(() => {
+      window.sessionXR.hand = {x:0, y:1.1, z:-.13};
+      window.sessionXR.inputSources = [{
+        handedness:'right',targetRayMode:'tracked-pointer',targetRaySpace:{},
+        gamepad:{axes:[0,0,0,0],buttons:{}}
+      }];
+      window.sessionXR.trigger = true;
+    });
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem('mieszkanie-interaktywne-v1')).cabinets.Thermomix_Taca);
+    assert.ok((await saved()).cabinets.Thermomix_Front);
+    await page.evaluate(() => window.sessionXR.end());
     await page.goto(new URL('file://' + path.resolve(__dirname,'../../output/Spacer projektanta 3D.html')).href);
     await page.locator('#play:enabled').waitFor();
     assert.equal(await page.locator('#quest').count(), 0);
+    await page.click('#show-appliance');
+    assert.ok(await page.isVisible('#appliance-toggle'));
     assert.deepEqual(errors, []);
-    console.log('PASS desktop, finishes, chair, cabinet, VR palette, stereo XR in both resolutions, reset and offline');
+    console.log('PASS desktop, finishes, chair, cabinet, VR palette, stereo XR, reset, Thermomix on desktop, XR and offline');
   } finally {
     if (errors.length) console.error(errors);
     await browser.close();

@@ -117,7 +117,7 @@ for material in bpy.data.materials:
     material.use_backface_culling = False
 
 # Cabinet pivots use the front edge of the door or the middle of a drawer.
-# Coordinates in Blender XY become X and -Z in the exported scene.
+# Coordinates in Blender XY become X and -Z. A third slide component is lift travel.
 def cabinet(name, label, x, y, pieces, *, angle=0, slide=(0,0), lift=0, axis="y"):
     assert pieces and bool(angle) != any(slide), name
     pivot = bpy.data.objects.new(name, None)
@@ -130,6 +130,8 @@ def cabinet(name, label, x, y, pieces, *, angle=0, slide=(0,0), lift=0, axis="y"
     if axis != "y":
         pivot["axis"] = axis
     pivot["slide"] = [float(slide[0]),-float(slide[1])]
+    if len(slide) == 3:
+        pivot["rise"] = float(slide[2])
     for obj in pieces:
         assert not obj.parent, obj.name
         world = obj.matrix_world.copy()

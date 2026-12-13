@@ -1,6 +1,7 @@
 import { loadLighting, lightScene } from '../shared/lighting.js';
 import * as T from 'three';
-import { loadApartment, start as spawn, turnStep, resetLayout } from '../shared/apartment.js';
+import { loadApartment, start as spawn, turnStep, resetLayout, showThermomix } from '../shared/apartment.js';
+import { applianceDemo } from './appliance-demo.js';
 import { createFinishes } from '../shared/finishes.js';
 import { finishPanel, focusFinish } from '../shared/finish-panel.js';
 
@@ -15,11 +16,11 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 const canvas = document.querySelector('canvas');
 const menu = document.querySelector('section');
 const play = document.querySelector('#play');
-let home, palette;
+let home, palette, demo;
 const camera = new T.PerspectiveCamera(69, 1, .06, 26);
 camera.rotation.order = 'YXZ';
 camera.position.set(spawn.x, 1.58, spawn.z);
-camera.rotation.set(-.23, spawn.yaw, 0);
+camera.rotation.set(spawn.pitch, spawn.yaw, 0);
 const scene = new T.Scene();
 let toggleLight;
 const keys = new Set();
@@ -47,7 +48,7 @@ let dragged = false;
 let previousX = 0, previousY = 0;
 
 function pause() {
-  if (palette?.active()) return;
+  if (palette?.active() || demo?.active()) return;
   pendingLock = false;
   active = false;
   keys.clear();
@@ -77,7 +78,7 @@ function lockFailed() {
   if (pendingLock && document.pointerLockElement !== canvas) enter(false);
 }
 function requestLook() {
-  if (play.disabled || active || pendingLock || palette?.active()) return;
+  if (play.disabled || active || pendingLock || palette?.active() || demo?.active()) return;
   canvas.focus({preventScroll:true});
   pendingLock = true;
   try {
@@ -156,11 +157,13 @@ function updatePrompt() {
   rotateButton.disabled = true;
   const opens = target?.kind === 'door' || target?.kind === 'cabinet';
   interactButton.disabled = !opens;
-  interactButton.textContent = opens && target.ref.userData.target ? 'E · Zamknij' : 'E · Otwórz';
+  const data = target?.ref.userData;
+  const verb = data?.linked ? (data.target ? 'Schowaj' : 'Wysuń') : (data?.target ? 'Zamknij' : 'Otwórz');
+  interactButton.textContent = 'E · ' + verb;
   grabButton.disabled = target?.kind !== 'furniture';
   if (!target) action.textContent = 'Wyceluj w drzwi, szafkę lub mebel';
   else if (opens) {
-    action.textContent = `${target.ref.userData.label || 'Drzwi'} · ${target.ref.userData.target ? 'Zamknij' : 'Otwórz'} · E / klik`;
+    action.textContent = `${data.label || 'Drzwi'} · ${verb} · E / klik`;
   } else action.textContent = `${target.ref.userData.label} · G przenieś`;
 }
 function updateTarget() {
@@ -263,6 +266,7 @@ async function start() {
     camera.aspect = innerWidth / innerHeight;
     camera.updateProjectionMatrix();
     palette?.previewTarget();
+    demo?.resize();
   }
   window.addEventListener('resize',resize); resize();
   const [apartment, lighting] = await Promise.all([loadApartment('./model/'), loadLighting('./model/')]);
@@ -291,6 +295,11 @@ async function start() {
       if (resume) requestLook();
     }
   });
+  demo = applianceDemo(home, camera, menu);
+  if (showThermomix && !palette.active()) {
+    document.querySelector('#quest')?.setAttribute('href','./vr/?pokaz=thermomix');
+    demo.show();
+  }
   renderer.shadowMap.needsUpdate = true;
   let previous = performance.now();
   let lastTargetUpdate = 0;
@@ -304,7 +313,10 @@ async function start() {
         lastTargetUpdate = time;
       }
     }
-    if (home.animate(elapsed) || home.held) renderer.shadowMap.needsUpdate = true;
+    if (home.animate(elapsed) || home.held) {
+      renderer.shadowMap.needsUpdate = true;
+      demo.update();
+    }
     previous = time;
     composer.render();
   });

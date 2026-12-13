@@ -123,8 +123,9 @@ function finish(material, vr) {
   const veneer = /^(RTV |VENO Fornir|Dąb naturalny|\*1( |$)|\*6( |$)|\*78 \| \*17)/.test(name);
   const textile = /^(Mayo (Boucle|Szew)|SHAPE Kremowa|MARGIN Beige|HASHIRA Len)/.test(name);
   const pull = name === 'Uchwyt szczotkowany';
+  const bowl = name === 'Matière12 metal';
   const display = name === 'Szkło witryny';
-  const physical = veneer || textile || pull || display;
+  const physical = veneer || textile || pull || display || bowl;
   const result = vr && !physical ? new T.MeshLambertMaterial({
     name, color, map, transparent, opacity, side, alphaTest, forceSinglePass: true
   }) : material;
@@ -144,8 +145,8 @@ function finish(material, vr) {
     material.roughness = metal ? .29 : glass ? .08 : wood ? .46 : .76;
     material.metalness = metal ? .7 : 0;
     if (physical) {
-      material.roughness = pull ? .24 : display ? .095 : textile ? .89 : .44;
-      material.metalness = pull ? .86 : 0;
+      material.roughness = pull || bowl ? .24 : display ? .095 : textile ? .89 : .44;
+      material.metalness = pull || bowl ? .86 : 0;
       material.userData.lounge = true;
       if (map && (textile || veneer)) {
         material.bumpMap = map;

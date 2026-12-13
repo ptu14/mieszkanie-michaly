@@ -2,7 +2,7 @@
 from math import acos, cos, sin
 import bpy
 import bmesh
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 OAK = '*1'
 CREAM = '*6'
@@ -167,10 +167,7 @@ class Joinery:
             lower.front('KuchniaSzuflada_%02d'%(i+1),'Szuflada pod płytą',28569,29369,lo,hi,drawer=True)
         tall = Run(self,30004,(-1,0),645)
         self.fixed.bar((30044,2970,1),(30649,4488,70),OAK)
-        # Keep the appliance recess at the end of the worktop.
-        self.fixed.bar((30004,2970,70),(30649,3598,805),OAK)
-        self.fixed.bar((30004,2970,1375),(30649,3598,2559),OAK)
-        self.fixed.bar((30004,3568,806),(30649,3598,1375),OAK)
+        self.thermomix()
         tall.case(3598,3888,70,2559,(523,995,1465,1955,2260))
         tall.front('Slup_Waski','Wąska szafka',3598,3888,70,2559)
         for i,(lo,hi,shelves) in enumerate([(70,900,[473]),(900,2160,[1200,1510,1820]),(2160,2559,[])]):
@@ -187,6 +184,68 @@ class Joinery:
             island.front('Wyspa_%02d'%(i+1),'Szafka w wyspie',l,r,70,820,right=i==1)
         island.case(28287,28887,70,218)
         island.front('Wyspa_Szuflada','Szuflada pod piekarnikiem',28287,28887,70,218,drawer=True)
+
+    def thermomix(self):
+        # The source shows the 21-piece appliance already on the counter.
+        # Keep its orientation and replace the loose slab with a captive tray.
+        old, _ = self.objects.pop('Grupa#50.002')
+        bpy.data.objects.remove(old, do_unlink=True)
+        appliance = [obj for obj,p in self.objects.values()
+                     if 29.5 < p.x < 29.99 and 3.0 < p.y < 3.56 and .85 < p.z < 1.38]
+        assert len(appliance) == 21, [obj.name for obj in appliance]
+        # Batch matching materials together, preserving the bowl, display
+        # and feet in the same rigid coordinate system as the housing.
+        robot = Parts().add(self.scene,self.objects,'Robot_Thermomix')
+        bpy.ops.object.select_all(action='DESELECT')
+        bpy.context.view_layer.objects.active = robot
+        robot.select_set(True)
+        for obj in appliance:
+            del self.objects[obj.name]
+            obj.select_set(True)
+        bpy.ops.object.join()
+        robot.select_set(False)
+        robot.data.transform(Matrix.Translation((.58, .021, .0105)))
+        self.objects[robot.name] = (robot,Vector((30.33,3.288,1.058)))
+
+        # Return the worktop into the recess. The double skin above leaves
+        # a 30 mm pocket for the 18 mm oak panel and its low-profile pull.
+        case = self.fixed
+        case.bar((30004,2970,70),(30649,3598,820),OAK)
+        case.bar((30004,2970,820),(30649,3598,850),'*28')
+        case.bar((30004,3568,850),(30649,3598,1375),OAK)
+        case.bar((30630,3009,850),(30649,3568,1375),OAK)
+        case.bar((30004,2970,1375),(30022,3598,2559),OAK,1.2)
+        case.bar((30052,2970,1375),(30649,3598,2559),OAK)
+        case.bar((30022,2970,1907),(30052,3598,2559),OAK)
+        case.bar((30022,3568,1375),(30052,3598,1907),OAK)
+        for a,b in [(3009,3013),(3563,3567)]:
+            case.bar((30024,a,850),(30051,b,1906),HINGE,.8)
+        leaf = Parts()
+        leaf.bar((30030,3015,853),(30048,3561,1372),OAK,1.5)
+        leaf.bar((30026,3198,890),(30030,3378,905),LINER,1.6)
+        leaf.bar((30024,3198,900),(30027,3378,905),PULL,.9)
+        front = self.cabinet('Thermomix_Front','Szafka na Thermomix',30.030,3.288,
+                             [leaf.add(self.scene,self.objects,'Panel_Thermomix')], slide=(0,0,.527))
+        front['duration'] = .95
+
+        tray, guides = Parts(), Parts()
+        tray.bar((30057,3021,866),(30618,3555,886),CREAM,3)
+        tray.bar((30057,3021,853),(30071,3555,866),CREAM,2)
+        tray.bar((30054,3208,857),(30057,3368,865),PULL,1)
+        # Nested steel runners. The intermediate channels move at half
+        # speed, retaining overlap with both members at full extension.
+        for y in (3053,3523):
+            case.bar((30074,y-14,850),(30620,y+14,855),HINGE,1)
+            guides.bar((30074,y-11,855),(30614,y+11,861),HINGE,1)
+            tray.bar((30074,y-8,861),(30613,y+8,866),HINGE,1)
+        rails = guides.add(self.scene,self.objects,'Prowadnice_Thermomix')
+        rails['travelRatio'] = .5
+        base = tray.add(self.scene,self.objects,'Taca_Thermomix')
+        slide = self.cabinet('Thermomix_Taca','Thermomix',30.057,3.288,
+                             [base, rails, robot], slide=(-.58,0))
+        slide['behind'] = front.name
+        slide['linked'] = True
+        slide['duration'] = 1.18
 
     def living(self):
         # The original TV unit was closed by a solid face behind four drawer fronts.
