@@ -52,6 +52,100 @@ footer :hover, #error { color: var(--accent) }
   #action, #status { white-space: normal; width: max-content; max-width: 92vw }
   dl { gap: 10px 12px; font-size: 14px }
 }
+
+/* Material sample book */
+#samples, .palette-heading, .palette-tabs, .palette-target, .custom-finish, .palette-footer {
+  display:flex; align-items:center; gap:10px
+}
+#samples {
+  justify-content:center; width:100%; margin-top:10px; padding:11px;
+  border:1px solid #fffaf04d; border-radius:10px; font-weight:550
+}
+#samples:hover, #palette button:enabled:hover { color:var(--accent) }
+#palette {
+  position:fixed; left:clamp(12px, 2.4vw, 36px); top:50%; transform:translateY(-50%);
+  width:min(358px, 41vw); border-radius:20px; background:var(--panel);
+  padding:22px; max-height:94dvh; overflow:auto; box-shadow:0 12px 54px #17170f40;
+  font-size:14px; scrollbar-width:thin
+}
+#palette :focus-visible, #samples:focus-visible { outline:2px solid var(--accent); outline-offset:3px }
+.palette-heading, .palette-footer, .palette-target { justify-content:space-between }
+.palette-heading h2 {
+  margin:0; font:500 30px/1.15 "Iowan Old Style",Georgia,serif; letter-spacing:-.04em
+}
+#close-palette, #original {
+  flex:none; width:34px; height:34px; display:grid; place-items:center;
+  border-radius:50%; background:#fffaf010
+}
+.palette-tabs { gap:3px; margin:18px 0; background:#111c178c; border-radius:10px; padding:4px }
+.palette-tabs button { flex:1; padding:9px 0; font-weight:550; border-radius:7px }
+.palette-tabs [aria-pressed=true] { background:#435044; color:var(--accent) }
+.palette-target { height:38px; margin-bottom:14px }
+#surface {
+  color:inherit; font:inherit; font-size:14px; background:#343e37; border:1px solid #fffaf040;
+  border-radius:8px; padding:8px; min-width:0; flex:1; cursor:pointer
+}
+#sofa-name { font-size:16px; font-weight:550 }
+#swatches { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:13px 10px }
+#swatches button { min-width:0; font-size:12px; line-height:1.3; white-space:nowrap; border-radius:6px; color:#e4e6df }
+#swatches button[aria-pressed=true] { color:var(--accent); font-weight:650 }
+#swatches span {
+  position:relative; display:block; height:56px; margin-bottom:6px; border-radius:6px;
+  background-size:cover; background-blend-mode:luminosity; background-position:center;
+  box-shadow:inset 0 0 0 1px #fffaf01c
+}
+#swatches[data-finish=wood] span { background-blend-mode:soft-light }
+#swatches[data-finish=sofa] span {
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 110 110' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.62' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-blend-mode:soft-light; border-radius:5px 5px 0 0;
+  mask:linear-gradient(#000 0 0) top/100% calc(100% - 4px) no-repeat,
+    conic-gradient(from -45deg at bottom, #000 90deg, transparent 0) 0 100%/8px 5px repeat-x
+}
+#swatches [aria-pressed=true] span::after {
+  content:"✓"; position:absolute; top:5px; right:5px; display:grid; place-items:center;
+  color:#fffaf0; background:#202722; border:1px solid #fffaf099;
+  width:20px; height:20px; font:600 13px/1 system-ui; border-radius:50%
+}
+#finish-name { margin:16px 0; color:var(--accent); min-height:20px }
+.custom-finish { padding:13px 0; border-block:1px solid #fffaf026 }
+.custom-finish label { flex:1; cursor:pointer }
+#paint {
+  background:none; cursor:pointer; padding:0; border:0; width:38px; height:32px;
+  border-radius:6px; overflow:hidden
+}
+#paint::-webkit-color-swatch-wrapper { padding:0 }
+#paint::-webkit-color-swatch { border:none; border-radius:6px }
+#hex {
+  width:90px; background:#111c177a; color:inherit; border:1px solid #fffaf033;
+  padding:8px; border-radius:6px; font:13px/1.2 ui-monospace,Menlo,monospace; text-align:center
+}
+.palette-footer { margin-top:16px }
+#palette #finish-done { padding:11px 26px; border-radius:9px; font-weight:650; background:var(--accent); color:#202722 }
+#palette #finish-done:hover { background:#fffaf0 }
+#reset-finishes { font-size:13px; text-decoration:underline; text-underline-offset:4px }
+#palette button:disabled { opacity:.42 }
+@media (max-width:800px), (max-height:590px) {
+  #palette { padding:15px; width:min(330px,49vw) }
+  .palette-heading h2 { font-size:25px }
+  .palette-tabs { margin:10px 0 }
+  .palette-target { margin-bottom:8px }
+  #swatches { gap:8px }
+  #swatches span { height:38px; margin-bottom:4px }
+  #finish-name { margin:8px 0 }
+  .custom-finish { padding:8px 0 }
+  .palette-footer { margin-top:10px }
+}
+@media (max-width:700px) and (orientation:portrait) {
+  #palette { top:auto; transform:none; inset:auto 0 0; width:100%; max-height:53dvh; border-radius:18px 18px 0 0; padding:12px 5vw max(12px,env(safe-area-inset-bottom)) }
+  #swatches span { height:clamp(30px,5dvh,46px) }
+  .palette-tabs button { padding:6px 0 }
+  #finish-name { margin:6px 0 }
+}
+@media (max-width:455px) {
+  #tools { gap:4px }
+  #tools button { padding:9px 6px; font-size:11px }
+  #swatches button { font-size:11px }
+}
 </style>
 <canvas tabindex="0"></canvas>
 <section>
@@ -72,6 +166,10 @@ footer :hover, #error { color: var(--accent) }
   <dt>L · Esc</dt><dd>Światła · menu</dd>
 </dl>
 <button id="play" disabled>Wczytywanie wnętrza…</button>
+<button type="button" id="samples" disabled>
+  <svg width="21" height="21" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="2" width="6" height="18" rx="2"/><path d="M9 10l6-6 4 4L9 18M6 20h14v-6h-6M3 8h6M3 13h6"/><circle cx="6" cy="16.5" r=".55" fill="currentColor"/></svg>
+  Materiały i kolory
+</button>
 <p id="error" role="alert"></p>
 <footer><a id="quest" href="./vr/">Meta Quest 3 ↗</a><button type="button" id="reset">Resetuj układ</button></footer>
 </section>
@@ -82,7 +180,40 @@ footer :hover, #error { color: var(--accent) }
   <button id="interact" type="button" disabled>E · Otwórz</button>
   <button id="grab" type="button" disabled>G · Przenieś</button>
   <button id="rotate" type="button" disabled>R · Obróć</button>
+  <button id="samples-walk" type="button">K · Kolory</button>
 </div>
+
+<aside id="palette" aria-label="Materiały i kolory" hidden>
+  <div class="palette-heading">
+    <h2>Materiały i kolory</h2>
+    <button id="close-palette" type="button" aria-label="Zamknij panel">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 4L16 16M4 16L16 4"/></svg>
+    </button>
+  </div>
+  <div class="palette-tabs" role="group" aria-label="Rodzaj wykończenia">
+    <button data-kind="sofa">Kanapa</button>
+    <button data-kind="wood">Okleiny</button>
+    <button data-kind="wall">Ściany</button>
+  </div>
+  <div class="palette-target">
+    <strong id="sofa-name">Mayo Mini · prawy</strong>
+    <select id="surface" aria-label="Wybierz mebel lub pomieszczenie" hidden></select>
+    <button id="original" aria-label="Przywróć oryginalny materiał" title="Przywróć oryginalny materiał">
+      <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9a7 7 0 1 1 1.5 5M3 4v5h5"/></svg>
+    </button>
+  </div>
+  <div id="swatches" role="group" aria-label="Próbki"></div>
+  <div id="finish-name" role="status"></div>
+  <div class="custom-finish">
+    <label for="paint">Własny kolor</label>
+    <input type="color" id="paint" value="#dfd7cc">
+    <input type="text" id="hex" maxlength="7" spellcheck="false" aria-label="Kolor HEX" autocomplete="off">
+  </div>
+  <div class="palette-footer">
+    <button type="button" id="reset-finishes">Resetuj kolory</button>
+    <button type="button" id="finish-done">Gotowe</button>
+  </div>
+</aside>
 
 <script type="module" src="./desktop.js"></script>
 </html>

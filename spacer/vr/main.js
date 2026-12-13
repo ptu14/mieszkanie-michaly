@@ -5,6 +5,8 @@ import { visibility } from './visibility.js';
 import * as T from 'three';
 import { loadApartment, resetLayout, start } from '../shared/apartment.js';
 import { createControls } from './controls.js';
+import { createFinishes } from '../shared/finishes.js';
+import { finishPanel, focusFinish } from '../shared/finish-panel.js';
 
 const play = document.querySelector('#play');
 const status = document.querySelector('#error');
@@ -29,6 +31,7 @@ async function init() {
   scene.add(rig);
   const [home, lighting] = await Promise.all([loadApartment('../model/'), loadLighting('../model/')]);
   const toggleLight = lightScene(scene, home, lighting, true);
+  const finishes = createFinishes(home.root);
   const cull = visibility(home.root);
   scene.add(home.root);
   television(renderer, scene, home, cull);
@@ -37,9 +40,25 @@ async function init() {
   const xr = renderer.xr;
   xr.enabled = true;
   xr.setReferenceSpaceType('local-floor');
-  const controls = createControls(home, rig, xr, toggleLight);
+  const controls = createControls(home, rig, xr, toggleLight, finishes);
+  const palette = finishPanel(finishes, {
+    close: preview,
+    preview(view, panel) {
+      if (xr.isPresenting) return;
+      rig.position.set(0,0,0);
+      rig.rotation.y = 0;
+      rig.updateMatrixWorld(true);
+      focusFinish(camera, view, panel);
+      cull(camera.position);
+      renderer.setSize(innerWidth, innerHeight, false);
+      renderer.render(scene, camera);
+    }
+  });
   function preview() {
     if (xr.isPresenting) return;
+    if (palette.active()) return palette.previewTarget();
+    camera.clearViewOffset();
+    camera.fov = 70;
     const origin = home.spawn();
     cull(origin);
     rig.position.set(origin.x, 0, origin.z);

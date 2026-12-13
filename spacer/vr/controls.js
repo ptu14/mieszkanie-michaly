@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { start, turnStep } from '../shared/apartment.js';
+import { finishBoard } from './finish-board.js';
 
 const up = new T.Vector3(0, 1, 0);
 const stick = value => Math.abs(value) < .16 ? 0 : value;
@@ -16,8 +17,10 @@ function pointer() {
   const tip = new T.Mesh(new T.SphereGeometry(.012, 10, 8), material);
   group.add(beam, tip);
   group.visible = false;
-  return {group, draw(distance, color) {
+  return {group, draw(distance, color, overPanel = false) {
     group.visible = true;
+    material.depthTest = !overPanel;
+    beam.renderOrder = tip.renderOrder = overPanel ? 21 : 0;
     material.color.set(color);
     beam.position.z = -distance / 2;
     beam.scale.y = distance;
@@ -25,7 +28,8 @@ function pointer() {
   }};
 }
 
-export function createControls(home, rig, xr, toggleLight) {
+export function createControls(home, rig, xr, toggleLight, finishes) {
+  let palette;
   const hands = new Map();
   const ray = new T.Raycaster();
   ray.far = 3.5;
@@ -42,6 +46,7 @@ export function createControls(home, rig, xr, toggleLight) {
   let centered = false;
   let turned = false;
   let pressed = false;
+  let palettePressed = false;
 
   function release() {
     outline.visible = false;
@@ -64,6 +69,10 @@ export function createControls(home, rig, xr, toggleLight) {
 
   function press({frame, inputSource: source, type}) {
     if (!centered || grab || !aim(frame, source)) return;
+    if (palette?.active) {
+      if (type === 'selectstart') palette.point(ray, true);
+      return;
+    }
     const target = home.pick(ray);
     if (type === 'selectstart') {
       home.toggleDoor(target);
@@ -87,7 +96,9 @@ export function createControls(home, rig, xr, toggleLight) {
       release();
       for (const hand of hands.values()) disposePointer(hand);
       hands.clear();
-      centered = turned = pressed = false;
+      palette?.dispose();
+      palette = null;
+      centered = turned = pressed = palettePressed = false;
     }, {once: true});
   }
 
@@ -119,7 +130,7 @@ export function createControls(home, rig, xr, toggleLight) {
       disposePointer(hand);
       hands.delete(source);
     }
-    let lightingButton = false;
+    let lightingButton = false, paletteButton = false;
     let leftX = 0, leftY = 0, rightX = 0, rightY = 0;
     for (const source of session.inputSources) {
       if (source.targetRayMode !== 'tracked-pointer') continue;
@@ -135,12 +146,19 @@ export function createControls(home, rig, xr, toggleLight) {
         leftY = stick(axes[3]);
       } else if (source.handedness === 'right') {
         lightingButton = Boolean(source.gamepad.buttons?.[4]?.pressed);
+        paletteButton = Boolean(source.gamepad.buttons?.[5]?.pressed);
         rightX = axes[2];
         rightY = stick(axes[3]);
       }
     }
     if (lightingButton && !pressed) toggleLight();
     pressed = lightingButton;
+    if (paletteButton && !palettePressed && !grab) {
+      palette ??= finishBoard(rig, finishes);
+      palette.toggle(pose.transform.position, yaw);
+    }
+    palettePressed = paletteButton;
+    if (palette?.active) leftX = leftY = rightX = 0;
     if (Math.abs(rightX) < .35) turned = false;
     if (!turned && Math.abs(rightX) > .7) {
       const sign = -Math.sign(rightX);
@@ -158,7 +176,10 @@ export function createControls(home, rig, xr, toggleLight) {
       hand.group.visible = false;
       if (grab && grab.source !== source) continue;
       if (!aim(frame, source)) continue;
-      if (grab) {
+      if (palette?.active) {
+        const distance = palette.point(ray);
+        hand.draw(distance ?? .36, distance ? 0xffce91 : 0xffffff, Boolean(distance));
+      } else if (grab) {
         grab.distance = T.MathUtils.clamp(grab.distance - rightY * dt, .35, ray.far);
         ray.ray.at(grab.distance, point).add(grab.offset);
         const valid = home.moveHeld(head, point.x, point.z, grab.angle);

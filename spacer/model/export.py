@@ -160,6 +160,8 @@ swivel = group("Fotel_biurowy",43.249,7.384,[seat.name],kind="furniture",
 swivel.location.y += .21
 objects["Group#1214.001"][0].data.validate(clean_customdata=False)
 bpy.context.view_layer.update()
+finishes.wall_paint(objects)
+models = lounge.install(scene)
 # Join the fixed geometry into material batches. Keep all interactive meshes
 # under their pivots, so gltfpack -kn can optimize without baking away hinges.
 shell = bpy.data.objects.new("Mieszkanie", bpy.data.meshes.new("Mieszkanie"))
@@ -175,6 +177,8 @@ finishes.details(scene)
 bpy.ops.object.join()
 shell.data.validate(clean_customdata=False)
 scene.objects["Luki_witryny"].parent = shell
+for model in models:
+    model.parent = shell
 bpy.ops.export_scene.gltf(
     filepath=str(work / "source.glb"), use_active_scene=True, export_animations=False,
     export_texcoords=True, export_extras=True, export_image_format="JPEG", export_jpeg_quality=85)

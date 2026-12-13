@@ -36,6 +36,61 @@ def painted_faces(objects):
                 node.uv_map = 'UVMap'
 
 
+def wall_paint(objects):
+    """Split continuous plaster above and below windows at the party walls."""
+    paint = {'*78', '*78 | *71', '*78 | openskp_material_2', 'openskp_material_2 | *78'}
+    regions = {}
+    for obj, _ in objects.values():
+        if obj.parent:
+            continue
+        mesh = obj.data
+        slots = {i for i, mat in enumerate(mesh.materials) if mat and mat.name in paint}
+        if not slots:
+            continue
+        mesh = obj.data = mesh.copy()
+        bm = bmesh.new()
+        bm.from_mesh(mesh)
+        world = obj.matrix_world
+        bm.transform(world)
+        bm.normal_update()
+        for x in (31.24, 34.54, 38.67):
+            crossing = [f for f in bm.faces if f.material_index in slots
+                        and abs(f.normal.z) < .05 and min(v.co.x for v in f.verts) < x
+                        and max(v.co.x for v in f.verts) > x]
+            if crossing:
+                edges = {e for f in crossing for e in f.edges}
+                bmesh.ops.bisect_plane(bm, geom=[*crossing, *edges],
+                                       plane_co=(x,0,0), plane_no=(1,0,0), dist=1e-6)
+        bm.normal_update()
+        local = {}
+        for face in bm.faces:
+            if face.material_index not in slots or abs(face.normal.z) > .05:
+                continue
+            x,y,_ = face.calc_center_median()
+            if x < 31.24:
+                zone = 'salon'
+            elif x > 38.67:
+                zone = 'sypialnia'
+            elif x < 34.54 and (y > 7.30 or (x < 34.05 and y > 6.17)):
+                zone = 'pokoj1'
+            elif y > 7.30 and x > 34.54:
+                zone = 'pokoj2'
+            else:
+                zone = 'hol'
+            if zone not in regions:
+                mat = bpy.data.materials.new('Farba ' + zone)
+                mat.diffuse_color = (.799, .784, .701, 1)
+                regions[zone] = mat
+            if zone not in local:
+                local[zone] = len(mesh.materials)
+                mesh.materials.append(regions[zone])
+            face.material_index = local[zone]
+        bm.transform(world.inverted())
+        bm.to_mesh(mesh)
+        bm.free()
+        mesh.update()
+
+
 def details(scene):
     mesh = bpy.data.meshes.new("Detale wykończenia")
     fixed = bpy.data.objects.new(mesh.name, mesh)

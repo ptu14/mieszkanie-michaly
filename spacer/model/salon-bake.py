@@ -129,15 +129,11 @@ block((30.84,7.715,.096),(31.204,9.53,.642),wood)
 block((31.024,7.715,.642),(31.204,9.53,2.56),wood)
 block((30.802,7.715,1.855),(31.024,9.53,1.88),wood)
 
-# Outline and 55 mm floor clearance of the fixed sectional.
-for low,high in (
-    ((26.548,7.275,.055),(27.328,8.625,.43)),
-    ((26.548,8.63,.055),(27.948,9.628,.43)),
-    ((26.328,7.27,.055),(26.538,9.35,.635)),
-    ((26.328,6.988,.055),(27.308,7.268,.53)),
-    ((26.328,9.348,.055),(27.308,9.628,.53)),
-    ((26.462,7.268,.34),(26.714,9.348,.83))):
-    block(low,high,linen,.065)
+# Use the same silhouette and floor clearance as the interactive model.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import mayo
+mayo.build(scene, {}, linen, linen, wood)
+block((30.898,7.895,.8355),(30.989,9.341,1.6735), material('Screen',(.025,.025,.026)),.008)
 
 # Include the fixed planter and the base of the floor lamp beside it.
 # The separate plant by the display cabinet remains freely movable.

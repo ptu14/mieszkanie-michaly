@@ -248,6 +248,19 @@ def build(scene, objects, cabinet, source_names):
         bpy.data.objects.remove(obj,do_unlink=True)
     job = Joinery(scene,objects,cabinet)
     job.kitchen()
+    job.fixed.add(scene,objects,'Korpusy kuchni')
+    job.fixed = Parts()
     job.living()
-    job.fixed.add(scene,objects,'Korpusy zabudowy')
+    job.fixed.add(scene,objects,'Zabudowa_RTV')
     job.reveal.add(scene,objects,'Luki_witryny')
+    # Initially identical oak and lacquer, independently editable in the walk.
+    surfaces = {}
+    for source, label in [(OAK,'RTV Dab'), (CREAM,'RTV Witryna')]:
+        mat = bpy.data.materials[source].copy()
+        mat.name = label
+        surfaces[source] = mat
+    for key, (obj, _) in objects.items():
+        if key.startswith(('Zabudowa_RTV', 'Panel_RTV_', 'Luki_witryny')):
+            for slot in obj.material_slots:
+                if slot.material.name in surfaces:
+                    slot.material = surfaces[slot.material.name]

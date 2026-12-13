@@ -29,6 +29,7 @@ function page(mode, scripts, offline = false) {
   <rect x="51" y="28" width="11" height="12" rx="4" fill="currentColor" transform="rotate(24 56 34)"/>
 </svg></header>
 ${offline ? menu.replace(/<a id="quest".*?<\/a>/, '') : menu}
+${source('shared/finishes.html')}
 ${scripts}
 </html>\n`;
 }

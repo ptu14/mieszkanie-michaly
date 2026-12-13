@@ -32,13 +32,14 @@ export function loadLighting(base) {
 
 // A mipmapped weave in world space also works for textiles with broken or
 // missing UVs. Mipmaps filter the fine pattern as the viewer moves away.
-function cloth() {
+function cloth(boucle = false) {
   const size=128, pixels = new Uint8Array(size*size);
   let seed = 25;
   for (let i=0; i<pixels.length; i++) {
     seed = (Math.imul(seed,1664525)+1013904223) >>> 0;
     const x=i%size, y=Math.floor(i/size);
-    pixels[i] = 132 + (seed >>> 26) + (x%3===0 ? -30 : 0) + (y%2 ? 31 : 0);
+    pixels[i] = boucle ? 42 + (seed >>> 24)*.68 :
+      132 + (seed >>> 26) + (x%3===0 ? -30 : 0) + (y%2 ? 31 : 0);
   }
   const map = new T.DataTexture(pixels,size,size,T.RedFormat);
   map.generateMipmaps = true;
@@ -85,6 +86,22 @@ const shade = `
     float grazing = 1. - max(0.,dot(N,normalize(cameraPosition - P)));
     outgoingLight *= .56+.59*thread+.08*grazing*grazing;
   #endif
+  #ifdef BOUCLE
+    vec3 weights = N*N;
+    vec3 stitch = (P - vec3(27.,0.,-8.)) * 3.8;
+    float loopHeight = dot(weights, vec3(texture(weave,stitch.yz).r,
+      texture(weave,stitch.xz).r,texture(weave,stitch.xy).r));
+    float fuzz = pow(1. - clamp(dot(N,normalize(cameraPosition-P)),0.,1.), 3.);
+    // Soft daylight bounced off the floor and walls. The 5 cm light grid
+    // underestimates this on the room-facing side of the thick cushions.
+    float wrap = max(0.,dot(N,vec3(.46,.79,-.41)));
+    float fill = (.19 + .27*wrap + .07*lightSwitch) * (.46 + .54*visibility);
+    vec3 toBall = P - vec3(26.805,.603,-9.197);
+    float contact = exp(-dot(toBall.xz,toBall.xz)*55.) * (1.-smoothstep(.46,.51,P.y));
+    outgoingLight += diffuseColor.rgb * vec3(1.,.992,.975) * fill;
+    outgoingLight *= (.675 + .65*loopHeight + .14*fuzz) * (1.-.53*contact);
+    outgoingLight += .018*fuzz;
+  #endif
   #ifdef LAMBERT
     vec3 excess = max(outgoingLight - .75, 0.);
     outgoingLight = min(outgoingLight, .75) + excess / (1. + 4.*excess);
@@ -103,8 +120,8 @@ function finish(material, vr) {
   const metal = /stal |mosiądz|mosięż|chrome|aluminium|steel|chromowan|metallic|nikiel|niklowane/i.test(name);
   const wood = /fornir|dąb|drewn|^\*78 \| \*17|^\*1( |$)/i.test(name);
   const glass = /Glass_Basic_01|szkło okienne/.test(name) && transparent;
-  const veneer = /^(VENO Fornir|Dąb naturalny|\*1( |$)|\*6( |$)|\*78 \| \*17)/.test(name);
-  const textile = /^(CARNOS Melody 14$|SHAPE Kremowa|MARGIN Beige|HASHIRA Len)/.test(name);
+  const veneer = /^(RTV |VENO Fornir|Dąb naturalny|\*1( |$)|\*6( |$)|\*78 \| \*17)/.test(name);
+  const textile = /^(Mayo (Boucle|Szew)|SHAPE Kremowa|MARGIN Beige|HASHIRA Len)/.test(name);
   const pull = name === 'Uchwyt szczotkowany';
   const display = name === 'Szkło witryny';
   const physical = veneer || textile || pull || display;
@@ -116,7 +133,6 @@ function finish(material, vr) {
     result.opacity = .12;
     result.color.setHex(0xc9dce6);
   }
-  if (name === 'Szwy kremowe') result.color.setHex(0xa19788);
   if (display) {
     result.color.setHex(0x9cb7bf);
     result.opacity = .092;
@@ -143,7 +159,7 @@ function finish(material, vr) {
 export function lightScene(scene, home, [texture, garden, salon], vr) {
   contactShadows(scene, home);
   const materials = new Map(), emitters = new Map();
-  const weave = cloth();
+  const weave = cloth(), boucle = cloth(true);
   const lightSwitch = {value: 1};
   garden.mapping = T.EquirectangularReflectionMapping;
   scene.background = garden;
@@ -171,11 +187,12 @@ export function lightScene(scene, home, [texture, garden, salon], vr) {
       // every fragment on both eyes for atlas and fabric lookups.
       const power = fixture(mat.name);
       mat.defines = {...mat.defines};
-      if (/^(\*78( |$)|\*71( |$)|openskp_material_2 \| \*78|SHAPE |Kremowe obszycie)/.test(mat.name))
+      if (/^(Farba salon|\*78( |$)|\*71( |$)|openskp_material_2 \| \*78|SHAPE |Kremowe obszycie)/.test(mat.name))
         mat.defines.SALON_RECEIVER = 1;
       if (mat.name.startsWith('HM 1226659001')) mat.defines.FLOOR_LAMP = 1;
       if (mat.name === 'MARGIN Beige Canvas') mat.defines.DRUM_SHADE = 1;
-      if (/^(Pościel|Pikowana|Pled lniany|Len naturalny|Poduszka karmelowa|Prześcieradło|CARNOS Melody|SHAPE Kremowa|MARGIN Beige|HASHIRA Len|PATRAIX Tekstura|HM 1226659001)/.test(mat.name)) {
+      if (/^Mayo (Boucle|Szew)/.test(mat.name)) mat.defines.BOUCLE = 1;
+      if (/^(Pościel|Pikowana|Pled lniany|Len naturalny|Poduszka karmelowa|Prześcieradło|SHAPE Kremowa|MARGIN Beige|HASHIRA Len|PATRAIX Tekstura|HM 1226659001)/.test(mat.name)) {
         mat.defines = {...mat.defines, WOVEN:1};
       }
       if (power) {
@@ -187,7 +204,7 @@ export function lightScene(scene, home, [texture, garden, salon], vr) {
         shader.uniforms.salonLight = {value:salon};
         shader.uniforms.roomLight = {value: texture};
         shader.uniforms.lightSwitch = lightSwitch;
-        shader.uniforms.weave = {value:weave};
+        shader.uniforms.weave = {value:mat.defines.BOUCLE ? boucle : weave};
         shader.fragmentShader = salonGLSL + 'uniform sampler2D weave; uniform highp sampler3D roomLight; uniform float lightSwitch;\n' +
           shader.fragmentShader.replace('#include <opaque_fragment>', shade + '\n#include <opaque_fragment>');
       };

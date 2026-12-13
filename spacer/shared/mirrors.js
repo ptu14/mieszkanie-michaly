@@ -27,7 +27,7 @@ export function roomProbe(renderer, scene, position, size = 256) {
 }
 
 export function television(renderer, scene, home, cull) {
-  const at = new T.Vector3(30.94,1.055,-8.618);
+  const at = new T.Vector3(30.84,1.2545,-8.618);
   cull?.(at);
   const room = roomProbe(renderer, scene, at, 128);
   home.root.traverse(mesh => {
@@ -37,9 +37,9 @@ export function television(renderer, scene, home, cull) {
       mat.envMap = room;
       mat.envMapIntensity = mat.transparent ? 2 : .52;
       mat.needsUpdate = true;
-    } else if (mat.name === '[<0137_Black>]') {
+    } else if (mat.name === 'Philips 8001 ekran') {
       mesh.material = new T.MeshLambertMaterial({
-        color:0x15161a, side:T.DoubleSide, envMap:room, combine:T.MixOperation, reflectivity:.105
+        name:mat.name, color:0x121417, side:T.DoubleSide, envMap:room, combine:T.MixOperation, reflectivity:.085
       });
     } else if (mat.isMeshLambertMaterial && /Stal satynowa|mosiądz|FRANKE Grey Line|metallic|Glass_Basic_01 \|/i.test(mat.name)) {
       Object.assign(mat,{envMap:room, combine:T.MixOperation, reflectivity:mat.transparent ? .42 : .56});

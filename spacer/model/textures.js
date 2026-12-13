@@ -1,7 +1,7 @@
 // Both inputs come from gltfpack on the same scene. Retain the larger WebP
 // for architectural finishes and upholstery, using the small one for props.
-// The compressed Meshopt streams stay byte-identical. Restore only the
-// matching thin arches that the apartment-wide simplifier flattens.
+// The compressed Meshopt streams stay byte-identical. Restore only
+// the thin arches, sofa seams and TV trim lost by the global simplifier.
 import { readFile, writeFile } from 'node:fs/promises';
 import { deepStrictEqual, strictEqual } from 'node:assert';
 
@@ -64,7 +64,7 @@ function original(index) {
   return json.accessors.push({...acc,bufferView,byteOffset:0})-1;
 }
 for (const node of json.nodes) {
-  if (!/^(Luki_witryny|Panel_Witryna_\d+)$/.test(node.name)) continue;
+  if (!/^(Luki_witryny|Panel_Witryna_\d+|Philips_8001|Mayo_Mini)$/.test(node.name)) continue;
   const source = raw.json.nodes.find(n => n.name === node.name);
   const parts = raw.json.meshes[source.mesh].primitives;
   for (const part of json.meshes[node.mesh].primitives) {

@@ -32,9 +32,16 @@ function fakeXR() {
     requestAnimationFrame(callback) {
       const session = this;
       return requestAnimationFrame(time => {
-        callback(time, {session, getViewerPose: () => ({views, transform: {
+        const frame = {session, getPose: () => ({transform: {
+          position: {x:.32, y:1.28, z:-.13}, orientation: {x:0,y:0,z:0,w:1}
+        }}), getViewerPose: () => ({views, transform: {
           position: {x:0, y:1.65, z:0}, orientation: {x:0, y:0, z:0, w:1}
-        }})});
+        }})};
+        callback(time, frame);
+        if (session.trigger) {
+          session.trigger = false;
+          session.dispatchEvent(Object.assign(new Event('selectstart'), {frame,inputSource:session.inputSources[0]}));
+        }
         window.framesXR++;
       });
     }
@@ -69,6 +76,17 @@ function fakeXR() {
     });
     await page.goto(base);
     await page.locator('#play:enabled').waitFor();
+    const finishes = () => page.evaluate(() => JSON.parse(localStorage.getItem('mieszkanie-materialy-v1')));
+    await page.click('#samples');
+    assert.equal(await page.locator('#swatches button').count(),7);
+    await page.click('[data-color="#789399"]');
+    await page.click('[data-kind=wood]');
+    await page.click('[data-color="#7f5f4b"]');
+    await page.click('[data-kind=wall]');
+    await page.fill('#hex','908070');
+    await page.press('#hex','Enter');
+    assert.deepEqual(await finishes(),{mayo:'#789399',rtv:'#7f5f4b',salon:'#908070'});
+    await page.click('#finish-done');
     await page.locator('#play').click();
     await page.waitForFunction(() => document.pointerLockElement);
     await page.evaluate(() => document.dispatchEvent(new MouseEvent('mousemove', {movementX:88, movementY:144})));
@@ -85,10 +103,20 @@ function fakeXR() {
     assert.ok(layout.cabinets.Witryna_03);
     assert.ok(layout.furniture.Krzeslo_01.position[0] > 29.3);
     assert.ok(layout.furniture.Krzeslo_01.rotation > .25);
+    await page.keyboard.press('k');
+    await page.locator('#palette:visible').waitFor();
+    await page.click('#original');
+    assert.deepEqual(await finishes(),{mayo:'#789399',rtv:'#7f5f4b'});
+    await page.click('#finish-done');
+    await page.waitForFunction(() => document.pointerLockElement);
+    await page.waitForFunction(() => document.querySelector('#action').textContent.includes('Zamknij'));
     await page.evaluate(() => document.exitPointerLock());
     await page.locator('#quest').click();
     await page.waitForURL(base + 'vr/');
     await page.waitForFunction(() => document.querySelector('#error').textContent.includes('gogli'));
+    await page.click('#samples:enabled');
+    assert.equal(await page.inputValue('#paint'),'#789399');
+    await page.click('#finish-done');
     await page.addInitScript(fakeXR);
     await page.reload();
     for (let i=0; i<2; i++) {
@@ -96,17 +124,32 @@ function fakeXR() {
       await page.locator('#play:enabled').click();
       await page.waitForFunction(() => window.framesXR >= 3);
       assert.equal(await page.evaluate(() => window.sessionXR.scale),i ? 1 : .8);
+      if (!i) {
+        await page.evaluate(() => {
+          window.sessionXR.inputSources = [{
+            handedness:'right',targetRayMode:'tracked-pointer',targetRaySpace:{},
+            gamepad:{axes:[0,0,0,0],buttons:{5:{pressed:true}}}
+          }];
+          window.sessionXR.trigger = true;
+        });
+        await page.waitForFunction(() => JSON.parse(localStorage.getItem('mieszkanie-materialy-v1')).mayo === '#984c30');
+      }
       await page.evaluate(() => window.sessionXR.end());
       await page.locator('#play:enabled').waitFor();
     }
     assert.deepEqual(await saved(), layout);
+    await page.click('#samples');
+    await page.click('#reset-finishes');
+    assert.equal(await finishes(),null);
+    assert.deepEqual(await saved(),layout);
+    await page.click('#finish-done');
     await page.locator('#reset').click();
     await page.waitForFunction(() => !localStorage.getItem('mieszkanie-interaktywne-v1'));
     await page.goto(new URL('file://' + path.resolve(__dirname,'../../output/Spacer projektanta 3D.html')).href);
     await page.locator('#play:enabled').waitFor();
     assert.equal(await page.locator('#quest').count(), 0);
     assert.deepEqual(errors, []);
-    console.log('PASS desktop, chair, cabinet, VR fallback, stereo XR in both resolutions, reset and offline');
+    console.log('PASS desktop, finishes, chair, cabinet, VR palette, stereo XR in both resolutions, reset and offline');
   } finally {
     if (errors.length) console.error(errors);
     await browser.close();

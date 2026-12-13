@@ -17,7 +17,7 @@ command -v "${GLTFPACK:-gltfpack}" >/dev/null || {
     --python-exit-code 1 -P spacer/model/export.py
 for size in 1280 576; do
     "${GLTFPACK:-gltfpack}" -i "$work/source.glb" -o "$work/$size.glb" \
-        -kn -ke -cc -tw -tl "$size" -vpf -vtf -si 0.125 -se 0.0007 -sp -v
+        -kn -km -ke -cc -tw -tl "$size" -vpf -vtf -si 0.125 -se 0.0007 -sp -v
 done
 node spacer/model/textures.js "$work/1280.glb" "$work/576.glb" "$work/mieszkanie.glb" "$work/source.glb"
 node spacer/model/bake.js "$work/mieszkanie.glb" "$work/light.bin"

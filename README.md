@@ -43,6 +43,7 @@ Przy połączeniu bezprzewodowym otwórz na goglach adres HTTPS swojego hostingu
 | Odległość mebla | W trakcie chwytu prawy drążek do przodu lub do tyłu | Kółko myszy |
 | Odłożenie | Puść chwyt | G |
 | Włączanie i gaszenie lamp | A na prawym kontrolerze | L |
+| Materiały i kolory | B na prawym kontrolerze, wybór spustem | K lub przycisk w menu |
 
 W VR turkusowy promień wskazuje szafkę lub szufladę, a złoty wskazuje drzwi lub ruchomy mebel. Aby zamknąć drzwiczki, możesz też wskazać otwarte wnętrze szafki. Zielony obrys pokazuje dozwolone miejsce, czerwony oznacza kolizję. Przy kolizji mebel pozostaje w ostatnim dozwolonym położeniu. Meble przesuwają się po podłodze. Możesz przestawiać cztery krzesła osobno, fotel biurowy, stół z wazonem, stolik kawowy i roślinę. Działa też pięć drzwi z klamkami, w tym drzwi do schowka gospodarczego. Na komputerze Esc otwiera menu.
 
@@ -50,13 +51,27 @@ Model ma 66 otwieranych elementów zabudowy. W salonie i kuchni jest ich 31. Kol
 
 Układ zapisuje się po odłożeniu mebla albo po użyciu drzwi, szafki lub szuflady w pamięci lokalnej przeglądarki. Obie wersje odczytują ten sam zapis w jednym profilu pod tym samym adresem, protokołem i portem. Komputer i gogle mają oddzielne zapisy. **Resetuj układ** przywraca ustawienie projektanta.
 
+## Wypróbuj kolory
+
+Wybierz **Materiały i kolory** w menu. W czasie spaceru na komputerze naciśnij **K**. Panel pokaże zbliżenie wybranego obiektu. **Gotowe** przywróci poprzedni widok. W goglach naciśnij **B** na prawym kontrolerze, wskaż próbkę i naciśnij spust. Strzałkami zmienisz mebel lub pokój. Ponowne naciśnięcie **B** zamyka paletę.
+
+- **Kanapa** ma siedem wariantów tkaniny Now or Never z [karty Miamo Mayo Mini](https://miamo.pl/products/mayo-mini-naroznik-prawy). Odcienie oszacowano ze zdjęć. Wybór 03 odpowiada jasnej kanapie z rysunku wymiarowego.
+- **Okleiny** pozwalają osobno zmieniać zabudowę RTV, witrynę, stolik, dół i górę kuchni, szafy w pokojach oraz szafki przy umywalce. Drewniane próbki wykorzystują tekstury z modelu.
+- **Ściany** obejmują malowane powierzchnie salonu z kuchnią, holu, dwóch pokoi i sypialni z gabinetem. Podłogi, sufity, tapeta i stolarka drzwiowa zachowują swoje wykończenie.
+
+W panelu przeglądarki można też wybrać dowolny kolor lub wpisać sześciocyfrowy kod HEX. Kolory zapisują się automatycznie w tym samym profilu i pod tym samym adresem. Okrągła strzałka przywraca wybrany materiał. **Resetuj kolory** przywraca wszystkie wykończenia, zachowując położenie mebli i stan szafek.
+
+## Wymiary salonu
+
+[Prawy narożnik](spacer/model/mayo.py) ma 250 × 157 × 90 cm. [Philips 8001](spacer/model/philips.py) w wersji 65″ ma w spacerze wymiary z dostarczonego rysunku bez nóżek, 144,6 × 83,8 × 9,1 cm. Przyjęto rozstaw VESA 400 × 300 mm z [karty Philips 65PUS8001/12](https://www.documents.philips.com/assets/20260507/05808b25c1834899a56fb443008d4365.pdf#page=5) i przykładowy uchwyt o głębokości 35 mm. Obudowa zajmuje z uchwytem 12,6 cm głębokości. W zabudowie pozostaje po 17,7 cm po bokach oraz 17,45 cm poniżej i powyżej obudowy. Wymiary wizualizacji nie są szablonem montażowym.
+
 ## Światło i materiały
 
 Kopiuj cały katalog `docs/model`. Plik `light.bin` zawiera skompresowaną siatkę próbek odległych od siebie o 5 cm. Zawiera światło dzienne, światło lamp, zacienienie wnęk i bezpośrednie słońce. Serwer powinien przekazać zawartość pliku w postaci binarnej. Dekompresję gzip wykonuje aplikacja.
 
 [Skrypt Cycles](spacer/model/salon-bake.py) oblicza oddzielnie światło dzienne i światło lamp, z maksymalnie czterema odbiciami rozproszonymi. Oba wyniki zapisuje w `salon-light.png`. [Shader](spacer/shared/salon-light.js) nakłada je na podłogę, dywan, sufit i ściany przy oknach salonu. Do obliczeń służy uproszczona scena ze stałą zabudową i kanapą. Zmiany obrysu tych brył, opraw lub okien trzeba odzwierciedlić w skrypcie i ponownie uruchomić eksport.
 
-Po przestawieniu mebel pobiera oświetlenie w nowym miejscu. Miękkie cienie pod meblami przesuwają się razem z nimi. Na komputerze dodatkowo działają dynamiczne cienie kierunkowe i lustra. W VR odbicia powstają podczas ładowania sceny. Zmieniają się wraz z kierunkiem patrzenia, ale nie pokazują późniejszych zmian ustawienia mebli, drzwi ani lamp.
+Po przestawieniu mebel pobiera oświetlenie w nowym miejscu. Miękkie cienie pod meblami przesuwają się razem z nimi. Na komputerze dodatkowo działają dynamiczne cienie kierunkowe i lustra. Odbicie w ekranie telewizora i lustra w VR powstają podczas ładowania sceny. Zmieniają się wraz z kierunkiem patrzenia. Późniejsze zmiany kolorów, ustawienia mebli, drzwi i lamp pojawią się w tych odbiciach dopiero po odświeżeniu strony.
 
 Widok za oknami jest poglądowy. Panorama [Residential Garden, Greg Zaal, Poly Haven](https://polyhaven.com/a/residential_garden) ma licencję CC0. Własną panoramę sferyczną HDR w proporcjach 2:1 można zapisać jako `docs/model/garden.hdr`. Po zmianie przebuduj też wersję offline.
 

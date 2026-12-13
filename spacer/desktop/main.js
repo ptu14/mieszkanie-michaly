@@ -1,6 +1,8 @@
 import { loadLighting, lightScene } from '../shared/lighting.js';
 import * as T from 'three';
 import { loadApartment, start as spawn, turnStep, resetLayout } from '../shared/apartment.js';
+import { createFinishes } from '../shared/finishes.js';
+import { finishPanel, focusFinish } from '../shared/finish-panel.js';
 
 import { mirrors, television } from '../shared/mirrors.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
@@ -12,8 +14,8 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 const canvas = document.querySelector('canvas');
 const menu = document.querySelector('section');
-const play = document.querySelector('button');
-let home;
+const play = document.querySelector('#play');
+let home, palette;
 const camera = new T.PerspectiveCamera(69, 1, .06, 26);
 camera.rotation.order = 'YXZ';
 camera.position.set(spawn.x, 1.58, spawn.z);
@@ -45,6 +47,7 @@ let dragged = false;
 let previousX = 0, previousY = 0;
 
 function pause() {
+  if (palette?.active()) return;
   pendingLock = false;
   active = false;
   keys.clear();
@@ -74,7 +77,7 @@ function lockFailed() {
   if (pendingLock && document.pointerLockElement !== canvas) enter(false);
 }
 function requestLook() {
-  if (play.disabled || active || pendingLock) return;
+  if (play.disabled || active || pendingLock || palette?.active()) return;
   canvas.focus({preventScroll:true});
   pendingLock = true;
   try {
@@ -97,6 +100,7 @@ document.addEventListener('pointerlockchange', () => {
 window.addEventListener('blur', pause);
 window.addEventListener('keydown', e => {
   if (!active) return;
+  if (e.code === 'KeyK' && !e.repeat) return palette.show();
   if (e.code === 'KeyL' && !e.repeat) toggleLight();
   if (e.code === 'Escape') return pause();
   if (e.repeat) return;
@@ -258,6 +262,7 @@ async function start() {
     composer.setSize(innerWidth,innerHeight);
     camera.aspect = innerWidth / innerHeight;
     camera.updateProjectionMatrix();
+    palette?.previewTarget();
   }
   window.addEventListener('resize',resize); resize();
   const [apartment, lighting] = await Promise.all([loadApartment('./model/'), loadLighting('./model/')]);
@@ -265,10 +270,27 @@ async function start() {
   const origin = home.spawn();
   camera.position.set(origin.x, 1.58, origin.z);
   toggleLight = lightScene(scene, home, lighting, false);
+  const finishes = createFinishes(home.root);
   scene.add(home.root);
   renderer.shadowMap.autoUpdate = false;
   television(renderer, scene, home);
   addMirrors();
+  const view = camera.clone();
+  let resume;
+  palette = finishPanel(finishes, {
+    open() {
+      resume = active;
+      pause();
+      view.copy(camera);
+    },
+    preview: (target, panel) => focusFinish(camera, target, panel),
+    close() {
+      camera.copy(view);
+      camera.aspect = innerWidth/innerHeight;
+      camera.updateProjectionMatrix();
+      if (resume) requestLook();
+    }
+  });
   renderer.shadowMap.needsUpdate = true;
   let previous = performance.now();
   let lastTargetUpdate = 0;
@@ -289,5 +311,5 @@ async function start() {
   play.disabled = false; play.textContent = 'Wejdź do mieszkania';
 }
 if (/OculusBrowser/i.test(navigator.userAgent) && document.querySelector('#quest') && !location.search.includes('desktop')) {
-  location.replace('./vr/');
+  location.replace('./vr/' + location.search);
 } else start().catch(e => { play.textContent = 'Błąd wczytywania modelu'; document.querySelector('#error').textContent = e.message; });
