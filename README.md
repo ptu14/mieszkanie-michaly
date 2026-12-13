@@ -56,7 +56,7 @@ Układ zapisuje się po odłożeniu mebla albo po użyciu drzwi, szafki lub szuf
 Wybierz **Materiały i kolory** w menu. W czasie spaceru na komputerze naciśnij **K**. Panel pokaże zbliżenie wybranego obiektu. **Gotowe** przywróci poprzedni widok. W goglach naciśnij **B** na prawym kontrolerze, wskaż próbkę i naciśnij spust. Strzałkami zmienisz mebel lub pokój. Ponowne naciśnięcie **B** zamyka paletę.
 
 - **Kanapa** ma siedem wariantów tkaniny Now or Never z [karty Miamo Mayo Mini](https://miamo.pl/products/mayo-mini-naroznik-prawy). Odcienie oszacowano ze zdjęć. Wybór 03 odpowiada jasnej kanapie z rysunku wymiarowego.
-- **Okleiny** pozwalają osobno zmieniać zabudowę RTV, witrynę, stolik, dół i górę kuchni, szafy w pokojach oraz szafki przy umywalce. Drewniane próbki wykorzystują tekstury z modelu.
+- **Okleiny** pozwalają osobno zmieniać zabudowę RTV, witrynę, stolik, dół i górę kuchni, szafy w pokojach oraz szafki przy umywalce. Wybierz **Korytarz · cała szafa**, aby zmienić wszystkie sześć skrzydeł, albo jeden z trzech segmentów, aby zmienić tylko parę drzwi. Drewniane próbki wykorzystują tekstury z modelu.
 - **Ściany** obejmują malowane powierzchnie salonu z kuchnią, holu, dwóch pokoi i sypialni z gabinetem. Podłogi, sufity, tapeta i stolarka drzwiowa zachowują swoje wykończenie.
 
 W panelu przeglądarki można też wybrać dowolny kolor lub wpisać sześciocyfrowy kod HEX. Kolory zapisują się automatycznie w tym samym profilu i pod tym samym adresem. Okrągła strzałka przywraca wybrany materiał. **Resetuj kolory** przywraca wszystkie wykończenia, zachowując położenie mebli i stan szafek.

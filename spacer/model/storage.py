@@ -104,7 +104,29 @@ def build(scene, objects, cabinet):
         ("SzafaHol_05", "组#54.002", (33.10412,5.52836), -88),
         ("SzafaHol_06", "组#43.002", (34.01412,5.52836), 88),
     ]
-    for name, front, pivot, angle in hall:
+    # All six 455 mm leaves are instances of the same profile. Only the
+    # fifth has both the oak faces and the contrasting routed pull assigned
+    # correctly. Keep each original (mirrored) transform and hinge.
+    template = get("组#54.002").data
+    for i, (name, front, pivot, angle) in enumerate(hall):
+        segment, right = divmod(i, 2)
+        if not right:
+            veneer = bpy.data.materials["*77"].copy()
+            veneer.name = f"Fornir hol {segment+1}"
+        obj = get(front)
+        mesh = obj.data = template.copy()
+        uv = mesh.uv_layers["UVMap"]
+        # Sample one continuous strip per pair, offsetting the next pair
+        # within the same oak sheet. Preserve edge and grip UVs.
+        for face in mesh.polygons:
+            if mesh.materials[face.material_index].name != "*127 | *77":
+                continue
+            for j in face.loop_indices:
+                x = (obj.matrix_world @ mesh.vertices[mesh.loops[j].vertex_index].co).x
+                uv.data[j].uv.x = .10*segment + (x-hall[2*segment][2][0])/1.17
+        for slot in obj.material_slots:
+            if slot.material.name in {"*77", "*127 | *77"}:
+                slot.material = veneer
         existing_door(name, "Szafa w holu", front, pivot, angle)
 
     green_material = get("Grupa#112.003").data.materials[0]

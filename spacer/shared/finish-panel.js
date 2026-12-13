@@ -45,12 +45,13 @@ export function finishPanel(finishes, {open, close, preview}) {
   function update() {
     const {kind} = surfaces[id], color = finishes.value(id);
     const option = palettes[kind].find(entry => entry[1] === color);
-    paint.value = color;
-    hex.value = color.toUpperCase();
+    paint.value = color ?? surfaces[id].base;
+    hex.value = color?.toUpperCase() ?? '';
+    hex.placeholder = color ? '' : 'Różne';
     for (const button of choices.children) button.setAttribute('aria-pressed', button.dataset.color === color);
     get('finish-name').textContent = option
       ? kind === 'sofa' ? 'Now or Never ' + option[0] + ' · ' + option[2] : option[0]
-      : finishes.changed(id) ? 'Własny kolor' : 'Oryginalna okleina';
+      : color === null ? 'Różne wykończenia' : finishes.changed(id) ? 'Własny kolor' : 'Oryginalna okleina';
     get('original').disabled = !finishes.changed(id);
     get('reset-finishes').disabled = !finishes.changed();
     previewTarget();
@@ -103,7 +104,7 @@ export function finishPanel(finishes, {open, close, preview}) {
   hex.onchange = () => {
     const color = hex.value.trim().replace(/^#/, '');
     if (/^[0-9a-f]{6}$/i.test(color)) choose('#'+color);
-    else hex.value = finishes.value(id).toUpperCase();
+    else hex.value = finishes.value(id)?.toUpperCase() ?? '';
   };
   hex.onkeydown = e => { if (e.key === 'Enter') hex.blur(); };
   get('finish-done').onclick = get('close-palette').onclick = hide;

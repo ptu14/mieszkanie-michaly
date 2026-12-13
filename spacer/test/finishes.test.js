@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import * as T from 'three';
 import { loadModel } from './model.js';
 import { lightScene } from '../shared/lighting.js';
@@ -46,6 +47,39 @@ test('scaled Mayo and mounted Philips replace the old assemblies without clippin
   assert.ok(ray.intersectObject(root.getObjectByName('Mayo_Mini'))[0].distance-chaise > .55);
 });
 
+test('all six hall doors have the same oak texture and continuous front UVs per pair', async () => {
+  // The headless loader omits images, so check the texture references in the shipped GLB.
+  const glb = await readFile(new URL('../../docs/model/mieszkanie.glb', import.meta.url));
+  const json = JSON.parse(glb.subarray(20,20+glb.readUInt32LE(12)));
+  const texture = name => json.materials.find(m => m.name === name).pbrMetallicRoughness.baseColorTexture?.index;
+  const oak = texture('*77');
+  assert.ok(Number.isInteger(oak));
+  const {root} = await loadModel();
+  let seam;
+  for (let i=0;i<6;i++) {
+    const door = root.getObjectByName('SzafaHol_0'+(i+1));
+    const segment = Math.floor(i/2);
+    const name = 'Fornir hol '+(segment+1);
+    assert.equal(texture(name),oak);
+    const span = new T.Box2();
+    door.traverse(mesh => {
+      if (mesh.material?.name !== name) return;
+      const {position,normal,uv} = mesh.geometry.attributes;
+      assert.ok(uv,door.name);
+      for (let j=0;j<position.count;j++) {
+        // The narrow edge bands share positions with the outward face.
+        const n = new T.Vector3().fromBufferAttribute(normal,j).transformDirection(mesh.matrixWorld);
+        if (n.z < .99) continue;
+        span.expandByPoint(new T.Vector2().fromBufferAttribute(uv,j));
+      }
+    });
+    const size = span.getSize(new T.Vector2());
+    assert.ok(size.x > .38 && size.y > .95, door.name);
+    if (i%2) near(span.min.x,seam);
+    else seam = span.max.x;
+  }
+});
+
 for (const vr of [true,false]) {
   test((vr ? 'Quest' : 'desktop')+' finishes are independent and fully reversible', async () => {
     const home = await loadModel();
@@ -59,12 +93,13 @@ for (const vr of [true,false]) {
     const finishes = createFinishes(home.root);
     assert.equal(palettes.sofa.length, 7);
     for (const id of surfaceIds) {
-      const match = surfaces[id].match;
-      const targets = [...original.keys()].filter(m => match.test(m.name));
+      const parts = surfaces[id].parts ?? [id];
+      const matches = mat => parts.some(part => surfaces[part].match.test(mat.name));
+      const targets = [...original.keys()].filter(matches);
       assert.ok(targets.length,id);
       finishes.set(id, '#a812e6');
       for (const [mat,color] of original) {
-        if (match.test(mat.name)) assert.notEqual(mat.color.getHex(), color, id+' '+mat.name);
+        if (matches(mat)) assert.notEqual(mat.color.getHex(), color, id+' '+mat.name);
         else assert.equal(mat.color.getHex(), color, id+' '+mat.name);
       }
       finishes.set(id,null);

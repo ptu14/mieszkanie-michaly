@@ -21,6 +21,10 @@ export const palettes = {
   ]
 };
 
+function hallView(x, angle) {
+  return [x,1.37,-4.39, x,1.37,-5.53, angle];
+}
+
 // Camera positions and viewing targets in Three.js metres, followed by
 // the horizontal angle needed to see the entire finish at this distance.
 export const surfaces = {
@@ -36,6 +40,14 @@ export const surfaces = {
     view:[27.24,1.41,-4.73, 28.95,1,-3.47, 88]},
   upper: {kind:'wood', name:'Kuchnia · górne szafki', base:'#dfd8cc', match:/^\*6( \| openskp_material_2)?$/,
     view:[28.46,1.53,-4.88, 28.39,1.76,-3.29, 98]},
+  szafaHol: {kind:'wood', name:'Korytarz · cała szafa', base:'#947f5c', parts:['hol1','hol2','hol3'],
+    view:hallView(32.649,104)},
+  hol1: {kind:'wood', name:'Korytarz · lewy segment', base:'#947f5c', match:/^Fornir hol 1$/,
+    view:hallView(31.739,72)},
+  hol2: {kind:'wood', name:'Korytarz · środkowy segment', base:'#947f5c', match:/^Fornir hol 2$/,
+    view:hallView(32.649,72)},
+  hol3: {kind:'wood', name:'Korytarz · prawy segment', base:'#947f5c', match:/^Fornir hol 3$/,
+    view:hallView(33.559,72)},
   wardrobes: {kind:'wood', name:'Szafy w pokojach', base:'#947f5c', match:/^\*(75|77)( \| \*(75|77))?$/,
     view:[40.55,1.27,-7.74, 39.28,1.16,-8.24, 88]},
   bath: {kind:'wood', name:'Łazienka · szafki', base:'#ae8a6c', match:/^\*24 \| openskp_material_2$/,
@@ -63,7 +75,7 @@ export function createFinishes(root) {
   root.traverse(node => { if (node.isMesh) materials.add(node.material); });
   for (const mat of materials) {
     if (mat.map) maps.set(mat.name, mat.map);
-    const id = surfaceIds.find(key => surfaces[key].match.test(mat.name));
+    const id = surfaceIds.find(key => surfaces[key].match?.test(mat.name));
     if (!id) continue;
     if (!groups.has(id)) groups.set(id, []);
     groups.get(id).push({mat, color:mat.color.clone(), map:mat.map, bump:mat.bumpMap});
@@ -96,15 +108,26 @@ export function createFinishes(root) {
 
   let saved;
   try { saved = JSON.parse(localStorage.getItem(finishKey)); } catch {}
-  for (const id of surfaceIds) if (valid(saved?.[id])) apply(id, saved[id].toLowerCase());
+  for (const id of groups.keys()) if (valid(saved?.[id])) apply(id, saved[id].toLowerCase());
+
+  // Store only individual sections so a group choice can never override a
+  // subsequent single-door-pair edit when restoring a saved layout.
+  const targets = id => surfaces[id]?.parts ?? [id];
+  const current = id => values[id] ?? surfaces[id].base;
 
   return {
-    value: id => values[id] ?? surfaces[id].base,
-    changed: id => id ? Boolean(values[id]) : Boolean(Object.keys(values).length),
+    value(id) {
+      const parts = targets(id);
+      const color = current(parts[0]);
+      return parts.every(key => current(key) === color) ? color : null;
+    },
+    changed: id => id ? targets(id).some(key => values[key]) : Boolean(Object.keys(values).length),
     texture: name => maps.get(name),
     set(id, value) {
-      if (!groups.has(id) || (value !== null && !valid(value))) return;
-      apply(id, value?.toLowerCase());
+      if (value !== null && !valid(value)) return;
+      for (const key of targets(id)) {
+        if (groups.has(key)) apply(key, value?.toLowerCase());
+      }
       try {
         if (Object.keys(values).length) localStorage.setItem(finishKey, JSON.stringify(values));
         else localStorage.removeItem(finishKey);

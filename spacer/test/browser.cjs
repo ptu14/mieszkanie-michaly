@@ -82,6 +82,15 @@ function fakeXR() {
     await page.click('[data-color="#789399"]');
     await page.click('[data-kind=wood]');
     await page.click('[data-color="#7f5f4b"]');
+    await page.selectOption('#surface','szafaHol');
+    await page.click('[data-color="#49352c"]');
+    await page.selectOption('#surface','hol2');
+    assert.equal(await page.inputValue('#paint'),'#49352c');
+    await page.click('[data-color="#c4aa85"]');
+    await page.selectOption('#surface','szafaHol');
+    assert.equal(await page.textContent('#finish-name'),'Różne wykończenia');
+    assert.deepEqual(await finishes(),{mayo:'#789399',rtv:'#7f5f4b',hol1:'#49352c',hol2:'#c4aa85',hol3:'#49352c'});
+    await page.click('#original');
     await page.click('[data-kind=wall]');
     await page.fill('#hex','908070');
     await page.press('#hex','Enter');
