@@ -11,6 +11,12 @@ PULL = 'Uchwyt szczotkowany'
 LINER = 'Dno szuflady'
 HINGE = 'Okucia niklowane'
 GLASS = 'Szkło witryny'
+FRIDGE_WHITE = 'Wnętrze lodówki'
+FRIDGE_SEAL = 'Uszczelka lodówki'
+FRIDGE_GLASS = 'Szkło lodówki'
+FRIDGE_DRAWER = 'Szuflada lodówki'
+FRIDGE_TRIM = 'Stal lodówki'
+FRIDGE_LIGHT = 'Światło lodówki'
 
 
 class Parts:
@@ -167,12 +173,10 @@ class Joinery:
             lower.front('KuchniaSzuflada_%02d'%(i+1),'Szuflada pod płytą',28569,29369,lo,hi,drawer=True)
         tall = Run(self,30004,(-1,0),645)
         self.fixed.bar((30044,2970,1),(30649,4488,70),OAK)
-        self.thermomix()
+        self.thermomix(tall)
         tall.case(3598,3888,70,2559,(523,995,1465,1955,2260))
         tall.front('Slup_Waski','Wąska szafka',3598,3888,70,2559)
-        for i,(lo,hi,shelves) in enumerate([(70,900,[473]),(900,2160,[1200,1510,1820]),(2160,2559,[])]):
-            tall.case(3888,4488,lo,hi,shelves)
-            tall.front('Slup_%02d'%(i+1),'Szafka w słupku',3888,4488,lo,hi,right=True)
+        self.fridge(tall)
 
         island = Run(self,4768,(0,-1),669)
         self.fixed.bar((27819,4768,0),(27849,5468,820),'*28',1.5)
@@ -185,7 +189,7 @@ class Joinery:
         island.case(28287,28887,70,218)
         island.front('Wyspa_Szuflada','Szuflada pod piekarnikiem',28287,28887,70,218,drawer=True)
 
-    def thermomix(self):
+    def thermomix(self, tall):
         # The source shows the 21-piece appliance already on the counter.
         # Keep its orientation and replace the loose slab with a captive tray.
         old, _ = self.objects.pop('Grupa#50.002')
@@ -207,26 +211,39 @@ class Joinery:
         robot.data.transform(Matrix.Translation((.58, .021, .0105)))
         self.objects[robot.name] = (robot,Vector((30.33,3.288,1.058)))
 
-        # Return the worktop into the recess. The double skin above leaves
-        # a 30 mm pocket for the 18 mm oak panel and its low-profile pull.
+        # Return the worktop into the recess and line the cavity in cream.
+        # The oak door swings 90 deg onto the stone backsplash, leaving the
+        # entire upper corner above z=1375 free for a shelved storage cupboard.
         case = self.fixed
         case.bar((30004,2970,70),(30649,3598,820),OAK)
         case.bar((30004,2970,820),(30649,3598,850),'*28')
         case.bar((30004,3568,850),(30649,3598,1375),OAK)
-        case.bar((30630,3009,850),(30649,3568,1375),OAK)
-        case.bar((30004,2970,1375),(30022,3598,2559),OAK,1.2)
-        case.bar((30052,2970,1375),(30649,3598,2559),OAK)
-        case.bar((30022,2970,1907),(30052,3598,2559),OAK)
-        case.bar((30022,3568,1375),(30052,3598,1907),OAK)
-        for a,b in [(3009,3013),(3563,3567)]:
-            case.bar((30024,a,850),(30051,b,1906),HINGE,.8)
+        case.bar((30025,2988,850),(30630,3006,1375),CREAM)
+        case.bar((30630,2988,850),(30649,3568,1375),CREAM)
+        case.bar((30022,2988,1375),(30649,3582,1383),CREAM)
+        case.bar((30022,2988,1383),(30649,3582,1391),INTERIOR)
+        # Upper corner storage cupboard above the Thermomix recess.
+        case.bar((30004,2970,1375),(30649,2988,2559),OAK)
+        case.bar((30024,3582,1375),(30649,3598,2559),OAK)
+        case.bar((30639,2988,1391),(30649,3582,2543),INTERIOR)
+        case.bar((30024,2988,2543),(30649,3582,2559),INTERIOR)
+        case.bar((30004,2988,1375),(30022,3368,2559),OAK,1.2)
+        for h in (1675, 1970, 2265):
+            case.bar((30033,2988,h-9),(30639,3582,h+9),INTERIOR)
+        tall.front('Thermomix_Gora','Szafka nad Thermomixem',3368,3598,1375,2559,right=True)
+
+        # Side-hinged oak leaf flush with the tall cabinetry. Opening +90 deg
+        # around (30.004, 2.990) folds it flat along the stone backsplash,
+        # clearing the upper LED strip, induction hob and pull-out tray.
+        case.bar((30022,2988,1368),(30034,3568,1375),OAK)
         leaf = Parts()
-        leaf.bar((30030,3015,853),(30048,3561,1372),OAK,1.5)
-        leaf.bar((30026,3198,890),(30030,3378,905),LINER,1.6)
-        leaf.bar((30024,3198,900),(30027,3378,905),PULL,.9)
-        front = self.cabinet('Thermomix_Front','Szafka na Thermomix',30.030,3.288,
-                             [leaf.add(self.scene,self.objects,'Panel_Thermomix')], slide=(0,0,.527))
-        front['duration'] = .95
+        leaf.bar((30004,2990,853),(30022,3566,1374),OAK,1.35)
+        for h in (944, 1281):
+            case.bar((30028,3000,h-7),(30079,3012,h+7),HINGE,1)
+            leaf.bar((30022,3000,h-20),(30027,3020,h+20),HINGE,1.7)
+        front = self.cabinet('Thermomix_Front','Szafka na Thermomix',30.004,2.990,
+                             [leaf.add(self.scene,self.objects,'Panel_Thermomix')], angle=90)
+        front['duration'] = .90
 
         tray, guides = Parts(), Parts()
         tray.bar((30057,3021,866),(30618,3555,886),CREAM,3)
@@ -246,6 +263,95 @@ class Joinery:
         slide['behind'] = front.name
         slide['linked'] = True
         slide['duration'] = 1.18
+
+    def fridge(self, tall):
+        """Built-in 60 cm fridge-freezer with over-fridge storage cupboard."""
+        case = self.fixed
+        # Plinth ventilation grille below the built-in refrigerator.
+        case.bar((30041,3948,14),(30045,4428,56),LINER)
+        for z in (20, 29, 38, 47):
+            case.bar((30039,3954,z),(30043,4422,z+3),FRIDGE_TRIM,.5)
+
+        # Outer oak carcass housing the freezer (70..900) and fridge (900..2160).
+        for y in (3888, 4472):
+            tall.panel(case,y,y+16,20,645,70,2160,OAK)
+        tall.panel(case,3904,4472,20,645,70,86,INTERIOR)
+        tall.panel(case,3904,4472,20,645,2148,2160,INTERIOR)
+        tall.panel(case,3904,4472,631,645,86,2148,INTERIOR)
+        tall.panel(case,3904,4472,28,625,886,904,FRIDGE_WHITE)
+
+        def liner(lo, hi, wall=28):
+            for y1, y2 in ((3904, 3904+wall), (4472-wall, 4472)):
+                case.bar((30032,y1,lo),(30625,y2,hi),FRIDGE_WHITE)
+            case.bar((30032,3904+wall,lo),(30625,4472-wall,lo+wall),FRIDGE_WHITE)
+            case.bar((30032,3904+wall,hi-wall),(30625,4472-wall,hi),FRIDGE_WHITE)
+            case.bar((30605,3904+wall,lo+wall),(30625,4472-wall,hi-wall),FRIDGE_WHITE)
+
+        # Freezer cavity and three frosted-front drawers.
+        liner(86, 886)
+        for lo, hi in ((122, 350), (364, 592), (606, 834)):
+            case.bar((30088,3944,lo),(30590,4432,lo+8),FRIDGE_WHITE)
+            for y in (3944, 4424):
+                case.bar((30088,y,lo+8),(30590,y+8,hi-14),FRIDGE_WHITE)
+            case.bar((30582,3952,lo+8),(30590,4424,hi-14),FRIDGE_WHITE)
+            case.bar((30078,3944,lo+3),(30088,4432,hi-3),FRIDGE_DRAWER,1.5)
+            case.bar((30074,4068,hi-20),(30090,4308,hi-5),FRIDGE_TRIM,1)
+
+        # Refrigerator cavity, airflow column, cool LED strips, crispers and glass shelves.
+        liner(904, 2148)
+        # Top control panel and cool-white indicator bar.
+        case.bar((30030,4070,2124),(30034,4306,2142),LINER,.8)
+        case.bar((30029,4155,2130),(30031,4221,2136),FRIDGE_LIGHT)
+        # Rear brushed airflow duct with horizontal vents.
+        case.bar((30594,4120,1320),(30605,4256,2090),FRIDGE_TRIM,1)
+        for z in (1410, 1610, 1810, 2010):
+            case.bar((30592,4144,z),(30596,4232,z+10),LINER)
+        # Interior cool-white LED bars (ceiling + twin side columns).
+        case.bar((30135,4020,2113),(30165,4356,2120),FRIDGE_LIGHT)
+        for y1, y2 in ((3932, 3937), (4439, 4444)):
+            case.bar((30130,y1,1340),(30142,y2,2050),FRIDGE_LIGHT)
+        # Two FreshZone crisper drawers at the bottom of the refrigerator.
+        for lo, hi in ((942, 1134), (1146, 1296)):
+            case.bar((30184,3942,lo),(30596,4434,lo+8),FRIDGE_WHITE)
+            for y in (3942, 4426):
+                case.bar((30184,y,lo+8),(30596,y+8,hi-10),FRIDGE_WHITE)
+            case.bar((30588,3950,lo+8),(30596,4426,hi-10),FRIDGE_WHITE)
+            case.bar((30174,3942,lo+3),(30184,4434,hi-3),FRIDGE_DRAWER,1.5)
+            case.bar((30170,4065,hi-19),(30186,4311,hi-5),FRIDGE_TRIM,1)
+        # Four tempered glass shelves with brushed front trim and side ledges.
+        for z in (1312, 1514, 1716, 1918):
+            case.bar((30186,3938,z-3),(30592,4438,z+3),FRIDGE_GLASS)
+            case.bar((30176,3936,z-5),(30188,4440,z+6),FRIDGE_TRIM,1)
+            case.bar((30592,3938,z-3),(30602,4438,z+9),FRIDGE_WHITE)
+            for y1, y2 in ((3932, 3942), (4434, 4444)):
+                case.bar((30195,y1,z-9),(30585,y2,z-3),FRIDGE_WHITE)
+
+        def door(name, label, lo, hi, balconies=()):
+            part = Parts()
+            tall.panel(part,3888+1.6,4488-1.6,0,18,lo+1.8,hi-1.8,OAK,1.35)
+            # Inner insulated door shell and magnetic gasket sized to clear the
+            # cavity walls (3932..4444) throughout the full -88 deg swing.
+            part.bar((30022,3944,lo+24),(30056,4438,hi-24),FRIDGE_WHITE,2)
+            for y1, y2 in ((3944, 3958), (4424, 4438)):
+                part.bar((30056,y1,lo+24),(30068,y2,hi-24),FRIDGE_SEAL)
+            for z1, z2 in ((lo+24, lo+38), (hi-38, hi-24)):
+                part.bar((30056,3958,z1),(30068,4424,z2),FRIDGE_SEAL)
+            for z, height in balconies:
+                part.bar((30056,3966,z),(30150,4424,z+9),FRIDGE_WHITE,1)
+                for y in (3966, 4416):
+                    part.bar((30056,y,z+9),(30150,y+8,z+height),FRIDGE_WHITE)
+                part.bar((30142,3974,z+9),(30150,4416,z+height-8),FRIDGE_DRAWER,1)
+                part.bar((30140,3966,z+height-8),(30152,4424,z+height),FRIDGE_TRIM,1)
+            for h in (lo+94, hi-94):
+                tall.panel(case,4460,4472,25,79,h-7,h+7,HINGE,1)
+                tall.panel(part,4455,4477,18,23,h-20,h+20,HINGE,1.7)
+            x, y, _ = tall.point(4485, 1, 0)
+            self.moving(name,label,x,y,part,-88)
+
+        door('Slup_01','Zamrażarka',70,900)
+        door('Slup_02','Lodówka',900,2160,[(990,86),(1285,62),(1560,62),(1835,62)])
+        tall.case(3888,4488,2160,2559,[2360])
+        tall.front('Slup_03','Szafka nad lodówką',3888,4488,2160,2559,right=True)
 
     def living(self):
         # The original TV unit was closed by a solid face behind four drawer fronts.
@@ -293,12 +399,15 @@ class Joinery:
 
 def build(scene, objects, cabinet, source_names):
     for name,color in [(INTERIOR,(.69,.61,.49)),(PULL,(.49,.31,.16)),
-                       (LINER,(.28,.235,.18)),(HINGE,(.38,.36,.33))]:
+                       (LINER,(.28,.235,.18)),(HINGE,(.38,.36,.33)),
+                       (FRIDGE_WHITE,(.92,.94,.96)),(FRIDGE_SEAL,(.76,.78,.80)),
+                       (FRIDGE_TRIM,(.84,.86,.89)),(FRIDGE_LIGHT,(.92,.96,1.0))]:
         bpy.data.materials.new(name).diffuse_color = (*color,1)
-    glass = bpy.data.materials['Glass_Basic_01'].copy()
-    glass.name = GLASS
+    for name in (GLASS, FRIDGE_GLASS, FRIDGE_DRAWER):
+        mat = bpy.data.materials['Glass_Basic_01'].copy()
+        mat.name = name
     # Match the source components alone. Blender suffixes copied instances.
-    replaced = {'Grupuj#10','Grupa#48','Grupuj#14.001','Group#370','Group#368','Group#369',
+    replaced = {'Grupuj#10','Grupa#48','Grupa#46.001','Grupa#47','Grupuj#14.001','Group#370','Group#368','Group#369',
                 'Group#377','Grupa#36','Grupa#8','Grupa#106','Grupa#129','Grupa#62','Grupa#126.001','Grupa#85'}
     for key,(obj,center) in list(objects.items()):
         if source_names.get(obj) not in replaced or center.x > 31.23:

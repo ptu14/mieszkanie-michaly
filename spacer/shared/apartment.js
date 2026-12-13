@@ -102,7 +102,7 @@ export class Apartment {
         if (!child.isMesh) return;
         this.#moving.set(child, node);
         if (data.kind === 'cabinet' && !data.linked && !data.rise &&
-            /^(Dno szuflady|Korpus satynowy|Okucia niklowane)$/.test(child.material.name)) {
+            /^(Dno szuflady|Korpus satynowy|Okucia niklowane|Wnętrze lodówki|Uszczelka lodówki|Szuflada lodówki|Stal lodówki)$/.test(child.material.name)) {
           if (!this.#interiors.has(node)) this.#interiors.set(node, []);
           this.#interiors.get(node).push(child);
         }
@@ -115,9 +115,9 @@ export class Apartment {
       for (const leaf of covers) this.#trays.set(leaf, tray);
       if (tray.userData.linked) {
         // Skip the high-detail appliance behind its opaque front on Quest.
-        const hidden = [];
+        const hidden = this.#interiors.get(covers[0]) ?? [];
         tray.traverse(child => { if (child.isMesh) hidden.push(child); });
-        this.#interiors.set(covers[0],hidden);
+        this.#interiors.set(covers[0], hidden);
       }
     }
     this.#meshes = [...this.#moving.keys()];

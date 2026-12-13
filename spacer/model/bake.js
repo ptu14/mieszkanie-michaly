@@ -15,7 +15,7 @@ if (!shell) throw Error('Brak geometrii stałej');
 const p = new Vector3(), q = new Vector3(), r = new Vector3();
 shell.traverse(mesh => {
   if (!mesh.isMesh || mesh.material.transparent ||
-      /dyfuzor|opraw|opalow|MODO|GU10|ANINE|LED |MARGIN|HASHIRA|PATRAIX|Oprawa liniowa/i.test(mesh.material.name)) return;
+      /dyfuzor|opraw|opalow|MODO|GU10|ANINE|LED |MARGIN|HASHIRA|PATRAIX|Oprawa liniowa|Światło lodówki/i.test(mesh.material.name)) return;
   const {index, attributes} = mesh.geometry;
   function vertex(v,i) {
     v.fromBufferAttribute(attributes.position, index.getX(i)).applyMatrix4(mesh.matrixWorld);

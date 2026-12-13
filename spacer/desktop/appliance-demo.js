@@ -17,8 +17,8 @@ export function applianceDemo(home, camera, menu) {
     const opening = front.userData.target;
     const lift = front.userData.progress, slide = tray.userData.progress;
     const label = opening
-      ? lift < 1 ? 'Podnoszenie frontu' : slide < 1 ? 'Wysuwanie podstawki' : 'Na blacie'
-      : slide > 0 ? 'Wsuwanie podstawki' : lift > 0 ? 'Opuszczanie frontu' : 'Schowany w szafce';
+      ? lift < 1 ? 'Otwieranie frontu' : slide < 1 ? 'Wysuwanie podstawki' : 'Na blacie'
+      : slide > 0 ? 'Wsuwanie podstawki' : lift > 0 ? 'Zamykanie frontu' : 'Schowany w szafce';
     const action = opening ? 'Schowaj' : 'Wysuń';
     if (status.textContent !== label) status.textContent = label;
     if (button.textContent !== action) button.textContent = action;

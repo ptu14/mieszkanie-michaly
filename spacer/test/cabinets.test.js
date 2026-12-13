@@ -35,7 +35,7 @@ function approach(home, panel) {
 
 test('each independent cabinet has an exposed moving face and a reversible pivot or slide', async () => {
   const home = await loadModel();
-  assert.equal(home.cabinets.length,68);
+  assert.equal(home.cabinets.length,69);
   assert.equal(new Set(home.cabinets.map(item => item.name)).size,home.cabinets.length);
   for (const panel of home.cabinets) {
     if (panel.name.startsWith('Thermomix_')) continue; // Coupled mechanism tested below.
@@ -67,7 +67,7 @@ test('each independent cabinet has an exposed moving face and a reversible pivot
   }
 });
 
-test('Thermomix lifts, extends and retracts in order from a walkable spot, including reversals', async () => {
+test('Thermomix door swings onto the wall, tray extends and retracts in order, including reversals', async () => {
   const home = await loadModel();
   const front = home.root.getObjectByName('Thermomix_Front');
   const tray = home.root.getObjectByName('Thermomix_Taca');
@@ -77,11 +77,14 @@ test('Thermomix lifts, extends and retracts in order from a walkable spot, inclu
   const eye = new T.Vector3(29,1.58,-4.01);
   assert.ok(home.canStand(eye.x,eye.z));
   const aim = (x,h,z) => home.pick(new T.Raycaster(eye,new T.Vector3(x,h,z).sub(eye).normalize(),0,2.6));
-  const fascia = () => aim(30.03,1.10,-3.288);
+  const fascia = () => aim(30.01,1.10,-3.288);
   const bowl = () => aim(29.76,1.07,-3.29);
+  const wallLeaf = () => aim(29.72,1.10,-3.00);
   const closed = box(robot), rail = box(runners);
   assert.ok(closed.min.x > box(front).max.x && closed.max.x < 30.63);
   assert.ok(Math.abs(closed.min.y - box(tray.getObjectByName('Taca_Thermomix')).max.y) < .001);
+  // The backsplash beside the closed cabinet is clear of the old static leaf.
+  assert.equal(wallLeaf(),null);
   assert.equal(fascia()?.ref,front);
   home.toggleDoor(fascia());
   home.animate(.45);
@@ -91,31 +94,70 @@ test('Thermomix lifts, extends and retracts in order from a walkable spot, inclu
   home.animate(.6);
   assert.equal(front.userData.progress,0);
   home.toggleDoor(fascia());
-  for (let i=0;i<140;i++) {
+  for (let i=0;i<150;i++) {
     home.animate(1/60);
-    if (tray.userData.progress) assert.ok(box(front).min.y > closed.max.y);
+    if (tray.userData.progress) {
+      const leafBox = box(front);
+      assert.equal(front.userData.progress,1);
+      assert.ok(leafBox.max.z <= -2.988 && leafBox.min.z >= -3.015);
+      assert.ok(leafBox.min.x >= 29.42 && leafBox.max.x <= 30.005);
+      assert.ok(!leafBox.intersectsBox(box(tray)));
+    }
   }
   assert.equal(tray.userData.progress,1);
+  assert.ok(Math.abs(front.rotation.y - Math.PI/2) < .0001);
   assert.ok(Math.abs(box(robot).min.x - closed.min.x + .58) < .0001);
   assert.ok(Math.abs(box(runners).min.x - rail.min.x + .29) < .0001);
   assert.equal(bowl()?.ref,tray);
+  assert.equal(wallLeaf()?.ref,front);
   assert.equal(aim(29.75,.885,-3.54)?.ref,tray);
   home.toggleDoor(bowl());
   home.animate(.5);
   assert.equal(front.userData.progress,1);
   const mid = tray.userData.progress;
   assert.ok(mid > 0 && mid < 1);
-  home.toggleDoor(fascia());
+  home.toggleDoor(wallLeaf());
   home.animate(.2);
   assert.ok(tray.userData.progress > mid);
-  home.toggleDoor(fascia());
-  for (let i=0;i<140;i++) {
+  home.toggleDoor(wallLeaf());
+  for (let i=0;i<150;i++) {
     home.animate(1/60);
     if (front.userData.progress < 1) assert.equal(tray.userData.progress,0);
   }
   assert.equal(front.userData.progress,0);
   assert.ok(box(robot).equals(closed) && box(runners).equals(rail));
   assert.equal(bowl()?.ref,front);
+  assert.equal(wallLeaf(),null);
+});
+
+test('upper cupboard above Thermomix and built-in fridge-freezer open cleanly with interiors', async () => {
+  const home = await loadModel();
+  const above = home.root.getObjectByName('Thermomix_Gora');
+  const freezer = home.root.getObjectByName('Slup_01');
+  const fridge = home.root.getObjectByName('Slup_02');
+  const overFridge = home.root.getObjectByName('Slup_03');
+  assert.equal(above.userData.label, 'Szafka nad Thermomixem');
+  assert.equal(freezer.userData.label, 'Zamrażarka');
+  assert.equal(fridge.userData.label, 'Lodówka');
+  assert.equal(overFridge.userData.label, 'Szafka nad lodówką');
+  const doorParts = [];
+  fridge.traverse(m => {
+    if (m.isMesh && /^(Wnętrze lodówki|Uszczelka lodówki|Szuflada lodówki|Stal lodówki)$/.test(m.material.name)) {
+      doorParts.push(m);
+    }
+  });
+  assert.ok(doorParts.length >= 4);
+  assert.ok(doorParts.every(m => !m.visible));
+  home.toggleDoor({kind:'cabinet',ref:fridge});
+  home.animate(.1);
+  assert.ok(doorParts.every(m => m.visible));
+  home.animate(2);
+  assert.equal(fridge.userData.progress, 1);
+  const fixedMats = new Set();
+  home.root.getObjectByName('Mieszkanie').traverse(m => { if (m.isMesh) fixedMats.add(m.material.name); });
+  for (const name of ['Wnętrze lodówki','Szkło lodówki','Szuflada lodówki','Stal lodówki','Światło lodówki']) {
+    assert.ok(fixedMats.has(name), name);
+  }
 });
 
 test('cabinet state survives a reload, independently of doors and furniture', async () => {

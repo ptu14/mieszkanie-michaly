@@ -102,6 +102,9 @@ const shade = `
     outgoingLight *= (.675 + .65*loopHeight + .14*fuzz) * (1.-.53*contact);
     outgoingLight += .018*fuzz;
   #endif
+  #ifdef FRIDGE_INTERIOR
+    outgoingLight += diffuseColor.rgb * vec3(.22,.25,.28) * (.35 + .65*lightSwitch);
+  #endif
   #ifdef LAMBERT
     vec3 excess = max(outgoingLight - .75, 0.);
     outgoingLight = min(outgoingLight, .75) + excess / (1. + 4.*excess);
@@ -109,7 +112,7 @@ const shade = `
 `;
 
 function fixture(name) {
-  if (/^(MODO Opalowy|GU10 Poglądow|Mleczny dyfuzor|Optyka LED|LED 3000 K|Oprawa liniowa|Dyfuzor PS|Klosz opalowy|ANINE Białe)/i.test(name)) return 3;
+  if (/^(MODO Opalowy|GU10 Poglądow|Mleczny dyfuzor|Optyka LED|LED 3000 K|Oprawa liniowa|Dyfuzor PS|Klosz opalowy|ANINE Białe|Światło lodówki)/i.test(name)) return 3;
   if (/^(MARGIN Beige|HASHIRA Len|PATRAIX Tekstura len)/.test(name)) return .52;
   return 0;
 }
@@ -125,7 +128,10 @@ function finish(material, vr) {
   const pull = name === 'Uchwyt szczotkowany';
   const bowl = name === 'Matière12 metal';
   const display = name === 'Szkło witryny';
-  const physical = veneer || textile || pull || display || bowl;
+  const fridgeGlass = name === 'Szkło lodówki';
+  const fridgeDrawer = name === 'Szuflada lodówki';
+  const fridgeTrim = name === 'Stal lodówki';
+  const physical = veneer || textile || pull || display || bowl || fridgeGlass || fridgeDrawer;
   const result = vr && !physical ? new T.MeshLambertMaterial({
     name, color, map, transparent, opacity, side, alphaTest, forceSinglePass: true
   }) : material;
@@ -134,19 +140,19 @@ function finish(material, vr) {
     result.opacity = .12;
     result.color.setHex(0xc9dce6);
   }
-  if (display) {
-    result.color.setHex(0x9cb7bf);
-    result.opacity = .092;
+  if (display || fridgeGlass || fridgeDrawer) {
+    result.color.setHex(fridgeDrawer ? 0xdce8ee : fridgeGlass ? 0xcfe4ec : 0x9cb7bf);
+    result.opacity = fridgeDrawer ? .44 : fridgeGlass ? .22 : .092;
     result.transparent = true;
     result.depthWrite = false;
     result.forceSinglePass = true;
   }
   if (result.isMeshStandardMaterial) {
-    material.roughness = metal ? .29 : glass ? .08 : wood ? .46 : .76;
-    material.metalness = metal ? .7 : 0;
+    material.roughness = fridgeTrim ? .32 : metal ? .28 : glass ? .08 : name === 'Wnętrze lodówki' ? .26 : wood ? .46 : .76;
+    material.metalness = fridgeTrim ? .22 : metal ? .72 : 0;
     if (physical) {
-      material.roughness = pull || bowl ? .24 : display ? .095 : textile ? .89 : .44;
-      material.metalness = pull || bowl ? .86 : 0;
+      material.roughness = pull || bowl ? .24 : display || fridgeGlass ? .095 : fridgeDrawer ? .24 : textile ? .89 : .44;
+      material.metalness = pull || bowl ? .86 : fridgeGlass ? .05 : 0;
       material.userData.lounge = true;
       if (map && (textile || veneer)) {
         material.bumpMap = map;
@@ -196,8 +202,9 @@ export function lightScene(scene, home, [texture, garden, salon], vr) {
       if (/^(Pościel|Pikowana|Pled lniany|Len naturalny|Poduszka karmelowa|Prześcieradło|SHAPE Kremowa|MARGIN Beige|HASHIRA Len|PATRAIX Tekstura|HM 1226659001)/.test(mat.name)) {
         mat.defines = {...mat.defines, WOVEN:1};
       }
+      if (mat.name === 'Wnętrze lodówki' || mat.name === 'Stal lodówki') mat.defines.FRIDGE_INTERIOR = 1;
       if (power) {
-        mat.emissive.set(0xffcf91);
+        mat.emissive.set(mat.name === 'Światło lodówki' ? 0xe6f3ff : 0xffcf91);
         mat.emissiveIntensity = power;
         emitters.set(mat, power);
       }
