@@ -9,6 +9,7 @@ from mathutils import Matrix, Vector
 root = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(root / "spacer/model"))
 import finishes
+import heating
 import joinery
 import lounge
 import storage
@@ -142,6 +143,7 @@ def cabinet(name, label, x, y, pieces, *, angle=0, slide=(0,0), lift=0, axis="y"
 
 joinery.build(scene,objects,cabinet,source_names)
 storage.build(scene,objects,cabinet)
+heating.build(scene,objects)
 
 # Batch the swivel chair (including all five pairs of wheels) under a
 # single floor pivot. Roll it back just enough to clear the desk drawer.

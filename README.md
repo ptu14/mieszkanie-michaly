@@ -73,6 +73,24 @@ W panelu przeglądarki można też wybrać dowolny kolor lub wpisać sześciocyf
 
 [Prawy narożnik](spacer/model/mayo.py) ma 250 × 157 × 90 cm. [Philips 8001](spacer/model/philips.py) w wersji 65″ ma w spacerze wymiary z dostarczonego rysunku bez nóżek, 144,6 × 83,8 × 9,1 cm. Przyjęto rozstaw VESA 400 × 300 mm z [karty Philips 65PUS8001/12](https://www.documents.philips.com/assets/20260507/05808b25c1834899a56fb443008d4365.pdf#page=5) i przykładowy uchwyt o głębokości 35 mm. Obudowa zajmuje z uchwytem 12,6 cm głębokości. W zabudowie pozostaje po 17,7 cm po bokach oraz 17,45 cm poniżej i powyżej obudowy. Wymiary wizualizacji nie są szablonem montażowym.
 
+## Ogrzewanie i klimatyzacja
+
+[Grzejniki i klimatyzator](spacer/model/heating.py) odwzorowują rysunek *A1_108 CO i klimatyzacja*. Pozycje pochodzą z wektorów PDF. Rzut dopasowano do modelu na podstawie czterech otworów okiennych o szerokości 1,90 m.
+
+| Pomieszczenie | Urządzenie | Położenie |
+| --- | --- | --- |
+| Salon 4.108.3 | NO 22/900, 900 mm | ściana okienna, między oknem bocznym a oknem salonu |
+| Salon 4.108.3 | NO 22/900, 800 mm | pełna ściana między drzwiami balkonowymi a oknem bocznym |
+| Salon 4.108.3 | Panasonic CS-Z35ZKEW, 870 × 295 × 229 mm | ściana przy przejściu do holu, Y 5,71–6,58 m, górna krawędź 2,51 m |
+| Pokój 4.108.4 | NO 22/600, 600 mm | ściana okienna, za wezgłowiem łóżka |
+| Pokój 4.108.5 | NO 22/600, 600 mm | ściana okienna, obok okna |
+| Sypialnia 4.108.6 | NO 22/600, 1100 mm | ściana okienna, za lustrem |
+| Łazienka 4.108.8 | drabinka A-600, 1220 mm | ściana przy drzwiach |
+
+Grzejniki płytowe typu 22 mają 100 mm głębokości i wiszą 45 mm od ściany, 12 cm nad podłogą. Front ma profilowane przetłoczenia. Grzejniki mają kratkę górną, osłony boczne, zawór termostatyczny, zawór powrotny i podejścia z podłogi po stronie zaworu z rysunku. Drabinka ma dwa kolektory Ø 32 mm, dziewiętnaście rur Ø 22 mm w czterech grupach, wsporniki ścienne i zawory kątowe. Zastąpiła płaski wieszak z projektu wnętrz, a ręcznik wisi na górnej rurze trzeciej grupy.
+
+Klimatyzator wisi na froncie górnej części witryny RTV, dokładnie w miejscu z projektu CO. Nad jednostką zostaje 5 cm do sufitu. Jednostka zasłania górę lewego łuku witryny i przenika się z jego skrzydłami w trakcie otwierania. W rzeczywistości trzeba przesunąć jednostkę albo zmienić zabudowę. W sypialni grzejnik przesunięto o 6,5 cm w prawo, żeby nie wchodził w bok szafy. Stojące lustro odsunięto o 16 cm od ściany, a łóżko w pokoju 4.108.4 o 16 cm. W pomieszczeniu 4.108.2 z pralką i suszarką pominięto drabinkę A-500 z projektu CO. Rury rozprowadzenia w posadzce i instalacja chłodnicza pozostają niewidoczne.
+
 ## Światło i materiały
 
 Kopiuj cały katalog `docs/model`. Plik `light.bin` zawiera skompresowaną siatkę próbek odległych od siebie o 5 cm. Zawiera światło dzienne, światło lamp, zacienienie wnęk i bezpośrednie słońce. Serwer powinien przekazać zawartość pliku w postaci binarnej. Dekompresję gzip wykonuje aplikacja.

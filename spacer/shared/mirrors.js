@@ -41,7 +41,7 @@ export function television(renderer, scene, home, cull) {
       mesh.material = new T.MeshLambertMaterial({
         name:mat.name, color:0x121417, side:T.DoubleSide, envMap:room, combine:T.MixOperation, reflectivity:.085
       });
-    } else if (mat.isMeshLambertMaterial && /Stal satynowa|mosiądz|FRANKE Grey Line|metallic|Glass_Basic_01 \|/i.test(mat.name)) {
+    } else if (mat.isMeshLambertMaterial && /Stal satynowa|chromowana|mosiądz|FRANKE Grey Line|metallic|Glass_Basic_01 \|/i.test(mat.name)) {
       Object.assign(mat,{envMap:room, combine:T.MixOperation, reflectivity:mat.transparent ? .42 : .56});
       mat.needsUpdate = true;
     }
