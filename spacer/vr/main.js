@@ -7,6 +7,7 @@ import { loadApartment, resetLayout, start } from '../shared/apartment.js';
 import { createControls } from './controls.js';
 import { createFinishes } from '../shared/finishes.js';
 import { finishPanel, focusFinish } from '../shared/finish-panel.js';
+import { electrical } from '../shared/electrical.js';
 
 const play = document.querySelector('#play');
 const status = document.querySelector('#error');
@@ -34,13 +35,18 @@ async function init() {
   const finishes = createFinishes(home.root);
   const cull = visibility(home.root);
   scene.add(home.root);
+  const wiring = electrical();
+  scene.add(wiring.group);
+  const electricMenu = document.querySelector('#show-electric');
+  const toggleElectric = () => electricMenu.setAttribute('aria-pressed', wiring.toggle());
+  electricMenu.onclick = () => { toggleElectric(); preview(); };
   television(renderer, scene, home, cull);
   addReflections(renderer, scene, cull);
 
   const xr = renderer.xr;
   xr.enabled = true;
   xr.setReferenceSpaceType('local-floor');
-  const controls = createControls(home, rig, xr, toggleLight, finishes);
+  const controls = createControls(home, rig, xr, toggleLight, finishes, toggleElectric);
   const palette = finishPanel(finishes, {
     close: preview,
     preview(view, panel) {

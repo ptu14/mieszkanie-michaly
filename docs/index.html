@@ -38,6 +38,21 @@ button:disabled { opacity: .6; cursor: default }
 #play { width: 100%; padding: 14px; color: #202722; background: var(--accent); font-weight: 650; border-radius: 10px }
 #play:enabled:hover { background: #fffaf0 }
 #show-appliance { width:100%; margin-top:17px; font-size:15px }
+#show-electric { width:100%; margin-top:12px; font-size:15px }
+#show-electric:hover, #show-electric[aria-pressed=true] { color:var(--accent) }
+#show-electric[aria-pressed=true]::after { content:" · włączone" }
+#tools button[aria-pressed=true] { color:#202722; background:var(--accent) }
+#legend {
+  position:fixed; top:14px; right:14px; width:min(300px, 44vw); padding:14px 16px;
+  background:var(--panel); border-radius:14px; font-size:12.5px; line-height:1.35; pointer-events:none
+}
+#legend strong { display:block; margin-bottom:8px; color:var(--accent); font-size:13px }
+#legend ul { list-style:none; margin:0; padding:0; display:grid; gap:4px }
+#legend li { display:flex; align-items:center; gap:7px }
+#legend i { flex:none; width:16px; height:5px; border-radius:2px }
+#legend b { width:30px; flex:none; font-weight:650 }
+#legend p { margin:10px 0 0; color:#e4dfd4 }
+@media (max-width:640px) { #legend ul { display:none } #legend { width:auto; max-width:60vw } }
 #show-appliance span, #show-appliance:hover { color:var(--accent) }
 #appliance {
   position:fixed; inset:auto 0 max(18px, 5dvh); margin:auto; padding:12px 14px 12px 21px;
@@ -181,6 +196,7 @@ footer :hover, #error { color: var(--accent) }
   <dt>E lub klik</dt><dd>Drzwi, szafki i szuflady</dd>
   <dt>G</dt><dd>Chwyć lub postaw mebel</dd>
   <dt>R</dt><dd>Obróć mebel o 15°</dd>
+  <dt>X</dt><dd>Gniazda, łączniki i przewody</dd>
   <dt>L · Esc</dt><dd>Światła · menu</dd>
 </dl>
 <button id="play" disabled>Wczytywanie wnętrza…</button>
@@ -188,6 +204,7 @@ footer :hover, #error { color: var(--accent) }
   <svg width="21" height="21" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="2" width="6" height="18" rx="2"/><path d="M9 10l6-6 4 4L9 18M6 20h14v-6h-6M3 8h6M3 13h6"/><circle cx="6" cy="16.5" r=".55" fill="currentColor"/></svg>
   Materiały i kolory
 </button>
+<button type="button" id="show-electric" aria-pressed="false">Punkty elektryczne z rzutu</button>
 <button id="show-appliance" type="button" disabled>Schowek na Thermomix <span aria-hidden="true">↗</span></button>
 <p id="error" role="alert"></p>
 <footer><a id="quest" href="./vr/">Meta Quest 3 ↗</a><button type="button" id="reset">Resetuj układ</button></footer>
@@ -205,7 +222,9 @@ footer :hover, #error { color: var(--accent) }
   <button id="grab" type="button" disabled>G · Przenieś</button>
   <button id="rotate" type="button" disabled>R · Obróć</button>
   <button id="samples-walk" type="button">K · Kolory</button>
+  <button id="electric" type="button" aria-pressed="false">X · Elektryka</button>
 </div>
+<aside id="legend" hidden aria-label="Obwody elektryczne"><strong>Elektryka po odbiorze</strong><ul></ul><p>Punkty z rzutu dewelopera. Wysokości i przebiegi przewodów są orientacyjne. Pionowe pasy pokazują, gdzie nie wiercić.</p></aside>
 
 <aside id="palette" aria-label="Materiały i kolory" hidden>
   <div class="palette-heading">

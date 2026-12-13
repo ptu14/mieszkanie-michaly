@@ -4,6 +4,8 @@ import { loadApartment, start as spawn, turnStep, resetLayout, showThermomix } f
 import { applianceDemo } from './appliance-demo.js';
 import { createFinishes } from '../shared/finishes.js';
 import { finishPanel, focusFinish } from '../shared/finish-panel.js';
+import { electrical, describe } from '../shared/electrical.js';
+import { circuits } from '../model/electrical.js';
 
 import { mirrors, television } from '../shared/mirrors.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
@@ -34,6 +36,13 @@ const tools = document.querySelector('#tools');
 const interactButton = document.querySelector('#interact');
 const grabButton = document.querySelector('#grab');
 const rotateButton = document.querySelector('#rotate');
+const electricButton = document.querySelector('#electric');
+const electricMenu = document.querySelector('#show-electric');
+const legend = document.querySelector('#legend');
+const wiring = electrical();
+legend.querySelector('ul').innerHTML = [['TM2', {name: 'Tablica mieszkaniowa i jej pion', color: '#f4f1ea'}], ...Object.entries(circuits)]
+  .map(([id, {name, color}]) => `<li><i style="background:${color}"></i><b>${id}</b> ${name}</li>`).join('');
+scene.add(wiring.group);
 const raycaster = new T.Raycaster();
 raycaster.far = 2.6;
 const selectionBox = new T.Box3Helper(new T.Box3(), 0xf0b45b);
@@ -103,6 +112,7 @@ window.addEventListener('keydown', e => {
   if (!active) return;
   if (e.code === 'KeyK' && !e.repeat) return palette.show();
   if (e.code === 'KeyL' && !e.repeat) toggleLight();
+  if (e.code === 'KeyX' && !e.repeat) toggleElectric();
   if (e.code === 'Escape') return pause();
   if (e.repeat) return;
   if (e.code === 'KeyE') activateTarget();
@@ -161,7 +171,9 @@ function updatePrompt() {
   const verb = data?.linked ? (data.target ? 'Schowaj' : 'Wysuń') : (data?.target ? 'Zamknij' : 'Otwórz');
   interactButton.textContent = 'E · ' + verb;
   grabButton.disabled = target?.kind !== 'furniture';
-  if (!target) action.textContent = 'Wyceluj w drzwi, szafkę lub mebel';
+  const point = !target && wiring.visible ? wiring.pick(raycaster.ray) : null;
+  if (point) action.textContent = describe(point);
+  else if (!target) action.textContent = 'Wyceluj w drzwi, szafkę lub mebel';
   else if (opens) {
     action.textContent = `${data.label || 'Drzwi'} · ${verb} · E / klik`;
   } else action.textContent = `${target.ref.userData.label} · G przenieś`;
@@ -222,6 +234,15 @@ interactButton.onclick = activateTarget;
 grabButton.onclick = toggleGrab;
 rotateButton.onclick = rotateHeld;
 document.querySelector('#reset').onclick = resetLayout;
+function toggleElectric() {
+  const shown = wiring.toggle();
+  electricButton.setAttribute('aria-pressed', shown);
+  electricMenu.setAttribute('aria-pressed', shown);
+  legend.hidden = !shown;
+  if (active) updateTarget();
+}
+electricButton.onclick = toggleElectric;
+electricMenu.onclick = toggleElectric;
 function addMirrors() {
   scene.add(...mirrors(geometry => {
     const mirror = new Reflector(geometry, {
@@ -258,6 +279,14 @@ async function start() {
   occlusion.normalMaterial.side = T.DoubleSide;
   occlusion.blendIntensity = .45;
   occlusion.updateGtaoMaterial({radius:.22,samples:12,thickness:.15,scale:1.2,distanceFallOff:1});
+  // Keep the x-ray markers out of the ambient occlusion depth.
+  const shade = occlusion.render.bind(occlusion);
+  occlusion.render = (...args) => {
+    const shown = wiring.group.visible;
+    wiring.group.visible = false;
+    shade(...args);
+    wiring.group.visible = shown;
+  };
   composer.addPass(occlusion);
   composer.addPass(new OutputPass());
   function resize() {

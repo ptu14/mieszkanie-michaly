@@ -4,6 +4,7 @@
   <dt>E lub klik</dt><dd>Drzwi, szafki i szuflady</dd>
   <dt>G</dt><dd>Chwyć lub postaw mebel</dd>
   <dt>R</dt><dd>Obróć mebel o 15°</dd>
+  <dt>X</dt><dd>Gniazda, łączniki i przewody</dd>
   <dt>L · Esc</dt><dd>Światła · menu</dd>
 </dl>
 <button id="play" disabled>Wczytywanie wnętrza…</button>
@@ -11,6 +12,7 @@
   <svg width="21" height="21" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="2" width="6" height="18" rx="2"/><path d="M9 10l6-6 4 4L9 18M6 20h14v-6h-6M3 8h6M3 13h6"/><circle cx="6" cy="16.5" r=".55" fill="currentColor"/></svg>
   Materiały i kolory
 </button>
+<button type="button" id="show-electric" aria-pressed="false">Punkty elektryczne z rzutu</button>
 <button id="show-appliance" type="button" disabled>Schowek na Thermomix <span aria-hidden="true">↗</span></button>
 <p id="error" role="alert"></p>
 <footer><a id="quest" href="./vr/">Meta Quest 3 ↗</a><button type="button" id="reset">Resetuj układ</button></footer>
@@ -28,4 +30,6 @@
   <button id="grab" type="button" disabled>G · Przenieś</button>
   <button id="rotate" type="button" disabled>R · Obróć</button>
   <button id="samples-walk" type="button">K · Kolory</button>
+  <button id="electric" type="button" aria-pressed="false">X · Elektryka</button>
 </div>
+<aside id="legend" hidden aria-label="Obwody elektryczne"><strong>Elektryka po odbiorze</strong><ul></ul><p>Punkty z rzutu dewelopera. Wysokości i przebiegi przewodów są orientacyjne. Pionowe pasy pokazują, gdzie nie wiercić.</p></aside>

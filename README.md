@@ -44,6 +44,7 @@ Przy połączeniu bezprzewodowym otwórz na goglach adres HTTPS swojego hostingu
 | Odłożenie | Puść chwyt | G |
 | Włączanie i gaszenie lamp | A na prawym kontrolerze | L |
 | Materiały i kolory | B na prawym kontrolerze, wybór spustem | K lub przycisk w menu |
+| Punkty elektryczne | X na lewym kontrolerze | X lub przycisk w menu |
 
 W VR turkusowy promień wskazuje szafkę lub szufladę, a złoty wskazuje drzwi lub ruchomy mebel. Aby zamknąć drzwiczki, możesz też wskazać otwarte wnętrze szafki. Zielony obrys pokazuje dozwolone miejsce, czerwony oznacza kolizję. Przy kolizji mebel pozostaje w ostatnim dozwolonym położeniu. Meble przesuwają się po podłodze. Możesz przestawiać cztery krzesła osobno, fotel biurowy, stół z wazonem, stolik kawowy i roślinę. Działa też pięć drzwi z klamkami, w tym drzwi do schowka gospodarczego. Na komputerze Esc otwiera menu.
 
@@ -90,6 +91,43 @@ W panelu przeglądarki można też wybrać dowolny kolor lub wpisać sześciocyf
 Grzejniki płytowe typu 22 mają 100 mm głębokości i wiszą 45 mm od ściany, 12 cm nad podłogą. Front ma profilowane przetłoczenia. Grzejniki mają kratkę górną, osłony boczne, zawór termostatyczny, zawór powrotny i podejścia z podłogi po stronie zaworu z rysunku. Drabinka ma dwa kolektory Ø 32 mm, dziewiętnaście rur Ø 22 mm w czterech grupach, wsporniki ścienne i zawory kątowe. Zastąpiła płaski wieszak z projektu wnętrz, a ręcznik wisi na górnej rurze trzeciej grupy.
 
 Klimatyzator wisi na froncie górnej części witryny RTV, dokładnie w miejscu z projektu CO. Nad jednostką zostaje 5 cm do sufitu. Jednostka zasłania górę lewego łuku witryny i przenika się z jego skrzydłami w trakcie otwierania. W rzeczywistości trzeba przesunąć jednostkę albo zmienić zabudowę. W sypialni grzejnik przesunięto o 6,5 cm w prawo, żeby nie wchodził w bok szafy. Stojące lustro odsunięto o 16 cm od ściany, a łóżko w pokoju 4.108.4 o 16 cm. W pomieszczeniu 4.108.2 z pralką i suszarką pominięto drabinkę A-500 z projektu CO. Rury rozprowadzenia w posadzce i instalacja chłodnicza pozostają niewidoczne.
+
+## Punkty elektryczne
+
+Warstwę włącza i wyłącza przycisk **Punkty elektryczne z rzutu** w menu, a w czasie spaceru klawisz **X**, przycisk **X · Elektryka** albo **X** na lewym kontrolerze. [Dane](spacer/model/electrical.js) pochodzą z rysunku *A1_108 Elektryka* i opisują stan po odbiorze mieszkania od dewelopera. Warstwa zawiera 58 punktów:
+
+- 25 gniazd,
+- 11 łączników, 10 punktów świetlnych i 2 kinkiety,
+- 4 gniazda IT i RTV/SAT oraz domofon,
+- tablicę mieszkaniową TM2, skrzynkę teletechniczną TT i zasilanie klimatyzatora,
+- 2 puszki połączeń wyrównawczych.
+
+Kolor punktu oznacza obwód z rzutu. Etykieta podaje obwód i literę łącznika, np. **1E ys** dla łącznika i lampy salonu. Na komputerze po wycelowaniu w punkt pojawia się jego opis z wysokością i uwagą o zabudowie. Punkty za meblami i zabudową widać przez nie. Punkty z dalszych pomieszczeń i z drugiej strony ściany są bledsze.
+
+Położenia pochodzą z wektorów PDF. Rzut dopasowano do modelu tak samo jak rzut CO. Punkt ścienny leży tam, gdzie symbol dotyka ściany. Jeśli ściana modelu jest bliżej niż 20 cm, punkt przylega do niej. Rzut nie podaje wysokości. Przyjęto typowe wartości:
+
+| Punkt | Wysokość |
+| --- | --- |
+| Gniazda, IT i RTV/SAT, piekarnik, zmywarka, lodówka, puszki wyrównawcze | 30 cm |
+| Przyłącze płyty grzewczej | 60 cm |
+| Gniazdo pralki | 100 cm |
+| Gniazda nad blatem i w łazienkach, łączniki | 110 cm |
+| Domofon | 150 cm |
+| Tablica TM2 · skrzynka TT | 165 cm · 50 cm |
+| Okap i kinkiety | 200 cm |
+| Klimatyzator | 220 cm |
+
+Część punktów jest za elementami z projektu wnętrz:
+
+- **Zabudowa RTV:** gniazdo poczwórne, IT i RTV/SAT.
+- **Witryna:** zasilanie klimatyzatora.
+- **Szafki kuchenne:** gniazda okapu, płyty, piekarnika i zmywarki.
+- **Słupek kuchenny:** gniazdo lodówki.
+- **Komoda w holu:** TM2 i TT.
+
+Trzy łączniki przy przejściu z holu do salonu są na ścianie z rzutu. W modelu tej ściany nie ma i w tym miejscu stoi roślina. Łącznik światła w pokoju 4.108.7 jest na ściance, której nie ma w projekcie wnętrz.
+
+Rzut nie pokazuje przewodów, więc [linie w spacerze](spacer/shared/electrical.js) są tylko oszacowaniem. Oświetlenie i klimatyzator biegną od TM2 pod stropem, a pozostałe obwody w posadzce. Odcinki łączą najbliższe kolejne punkty obwodu, a łączniki prowadzą do lamp z tą samą literą. Pionowy pas nad łącznikiem i pod gniazdem pokazuje, gdzie prawdopodobnie biegnie przewód w ścianie. W tych miejscach nie wierć. Przed wierceniem albo przeniesieniem punktu sprawdź przebieg wykrywaczem lub w dokumentacji powykonawczej.
 
 ## Światło i materiały
 

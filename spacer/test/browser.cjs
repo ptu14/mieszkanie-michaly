@@ -77,6 +77,13 @@ function fakeXR() {
     await page.goto(base);
     await page.locator('#play:enabled').waitFor();
     const finishes = () => page.evaluate(() => JSON.parse(localStorage.getItem('mieszkanie-materialy-v1')));
+    const pressed = selector => page.getAttribute(selector, 'aria-pressed');
+    await page.click('#show-electric');
+    assert.equal(await pressed('#show-electric'), 'true');
+    assert.ok(await page.isVisible('#legend'));
+    assert.equal(await page.locator('#legend li').count(), 12);
+    await page.click('#show-electric');
+    assert.ok(await page.isHidden('#legend'));
     await page.click('#samples');
     assert.equal(await page.locator('#swatches button').count(),7);
     await page.click('[data-color="#789399"]');
@@ -103,6 +110,10 @@ function fakeXR() {
     await page.keyboard.press('g');
     await page.keyboard.press('r');
     await page.keyboard.press('g');
+    await page.keyboard.press('x');
+    assert.equal(await pressed('#electric'), 'true');
+    await page.keyboard.press('x');
+    assert.equal(await pressed('#electric'), 'false');
     const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('mieszkanie-interaktywne-v1')));
     await page.evaluate(() => document.dispatchEvent(new MouseEvent('mousemove', {movementX:-645,movementY:-176})));
     await page.waitForFunction(() => document.querySelector('#action').textContent.includes('Witryna'));
@@ -142,6 +153,13 @@ function fakeXR() {
           window.sessionXR.trigger = true;
         });
         await page.waitForFunction(() => JSON.parse(localStorage.getItem('mieszkanie-materialy-v1')).mayo === '#984c30');
+        await page.evaluate(() => {
+          window.sessionXR.inputSources = [{
+            handedness:'left',targetRayMode:'tracked-pointer',targetRaySpace:{},
+            gamepad:{axes:[0,0,0,0],buttons:{4:{pressed:true}}}
+          }];
+        });
+        await page.waitForFunction(() => document.querySelector('#show-electric').getAttribute('aria-pressed') === 'true');
       }
       await page.evaluate(() => window.sessionXR.end());
       await page.locator('#play:enabled').waitFor();
@@ -182,7 +200,7 @@ function fakeXR() {
     await page.click('#show-appliance');
     assert.ok(await page.isVisible('#appliance-toggle'));
     assert.deepEqual(errors, []);
-    console.log('PASS desktop, finishes, chair, cabinet, VR palette, stereo XR, reset, Thermomix on desktop, XR and offline');
+    console.log('PASS desktop, finishes, electrical layer, chair, cabinet, VR palette and electrical toggle, stereo XR, reset, Thermomix on desktop, XR and offline');
   } finally {
     if (errors.length) console.error(errors);
     await browser.close();

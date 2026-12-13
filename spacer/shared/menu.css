@@ -33,6 +33,21 @@ button:disabled { opacity: .6; cursor: default }
 #play { width: 100%; padding: 14px; color: #202722; background: var(--accent); font-weight: 650; border-radius: 10px }
 #play:enabled:hover { background: #fffaf0 }
 #show-appliance { width:100%; margin-top:17px; font-size:15px }
+#show-electric { width:100%; margin-top:12px; font-size:15px }
+#show-electric:hover, #show-electric[aria-pressed=true] { color:var(--accent) }
+#show-electric[aria-pressed=true]::after { content:" · włączone" }
+#tools button[aria-pressed=true] { color:#202722; background:var(--accent) }
+#legend {
+  position:fixed; top:14px; right:14px; width:min(300px, 44vw); padding:14px 16px;
+  background:var(--panel); border-radius:14px; font-size:12.5px; line-height:1.35; pointer-events:none
+}
+#legend strong { display:block; margin-bottom:8px; color:var(--accent); font-size:13px }
+#legend ul { list-style:none; margin:0; padding:0; display:grid; gap:4px }
+#legend li { display:flex; align-items:center; gap:7px }
+#legend i { flex:none; width:16px; height:5px; border-radius:2px }
+#legend b { width:30px; flex:none; font-weight:650 }
+#legend p { margin:10px 0 0; color:#e4dfd4 }
+@media (max-width:640px) { #legend ul { display:none } #legend { width:auto; max-width:60vw } }
 #show-appliance span, #show-appliance:hover { color:var(--accent) }
 #appliance {
   position:fixed; inset:auto 0 max(18px, 5dvh); margin:auto; padding:12px 14px 12px 21px;

@@ -28,7 +28,7 @@ function pointer() {
   }};
 }
 
-export function createControls(home, rig, xr, toggleLight, finishes) {
+export function createControls(home, rig, xr, toggleLight, finishes, toggleElectric) {
   let palette;
   const hands = new Map();
   const ray = new T.Raycaster();
@@ -47,6 +47,7 @@ export function createControls(home, rig, xr, toggleLight, finishes) {
   let turned = false;
   let pressed = false;
   let palettePressed = false;
+  let electricPressed = false;
 
   function release() {
     outline.visible = false;
@@ -130,7 +131,7 @@ export function createControls(home, rig, xr, toggleLight, finishes) {
       disposePointer(hand);
       hands.delete(source);
     }
-    let lightingButton = false, paletteButton = false;
+    let lightingButton = false, paletteButton = false, electricButton = false;
     let leftX = 0, leftY = 0, rightX = 0, rightY = 0;
     for (const source of session.inputSources) {
       if (source.targetRayMode !== 'tracked-pointer') continue;
@@ -144,6 +145,7 @@ export function createControls(home, rig, xr, toggleLight, finishes) {
       if (source.handedness === 'left') {
         leftX = stick(axes[2]);
         leftY = stick(axes[3]);
+        electricButton = Boolean(source.gamepad.buttons?.[4]?.pressed);
       } else if (source.handedness === 'right') {
         lightingButton = Boolean(source.gamepad.buttons?.[4]?.pressed);
         paletteButton = Boolean(source.gamepad.buttons?.[5]?.pressed);
@@ -158,6 +160,8 @@ export function createControls(home, rig, xr, toggleLight, finishes) {
       palette.toggle(pose.transform.position, yaw);
     }
     palettePressed = paletteButton;
+    if (electricButton && !electricPressed) toggleElectric?.();
+    electricPressed = electricButton;
     if (palette?.active) leftX = leftY = rightX = 0;
     if (Math.abs(rightX) < .35) turned = false;
     if (!turned && Math.abs(rightX) > .7) {
