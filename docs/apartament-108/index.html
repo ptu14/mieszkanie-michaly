@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#28231e" />
+    <link rel="icon" href="./mark.svg" />
+    <title>Mieszkanie 108 · Spacer 3D</title>
+    <style>body{color:#fff;background:#292722;margin:0}body:not([data-ready]) main{visibility:hidden}</style>
+    <script type="module" crossorigin src="./assets/index-C1wbUNV9.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-yQX114ml.css">
+  </head>
+  <body>
+    <div id="loader" role="status">
+      <img src="./mark.svg" alt="" width="42" />Mieszkanie 108<small>Przygotowuję mieszkanie…</small>
+    </div>
+    <main>
+      <canvas
+        aria-label="Mieszkanie 3D. Przeciągnij, aby się rozejrzeć. Użyj klawiszy WASD, aby chodzić."
+      ></canvas>
+      <header>
+        <div class="caption">
+          <img src="./mark.svg" alt="" />
+          <div>
+            <span>Mieszkanie 108</span>
+            <h1>
+              <button id="rooms" aria-expanded="false" aria-controls="roomsPanel">
+                <strong id="current">Salon</strong><i data-lucide="chevron-down"></i>
+              </button>
+            </h1>
+          </div>
+          <section class="glass panel" id="roomsPanel" aria-label="Pomieszczenia" hidden>
+            <h2>
+              Pomieszczenia<button aria-label="Zamknij"><i data-lucide="x"></i></button>
+            </h2>
+            <div id="bookmarks"></div>
+          </section>
+        </div>
+        <div id="actions">
+          <div class="glass switch" role="group" aria-label="Pora dnia">
+            <button id="morning" aria-label="Rano" aria-pressed="false">
+              <i data-lucide="sunrise"></i><span>Rano</span>
+            </button>
+            <button id="day" aria-label="Dzień" aria-pressed="true">
+              <i data-lucide="sun"></i><span>Dzień</span>
+            </button>
+            <button id="sunset" aria-label="Zachód" aria-pressed="false">
+              <i data-lucide="sunset"></i><span>Zachód</span>
+            </button>
+            <button id="night" aria-label="Noc" aria-pressed="false">
+              <i data-lucide="moon"></i><span>Noc</span>
+            </button>
+          </div>
+          <button id="full" class="glass solo" aria-label="Pełny ekran" title="Pełny ekran">
+            <i data-lucide="maximize"></i>
+          </button>
+        </div>
+      </header>
+      <div id="stick" aria-label="Spacer"><i data-lucide="move"></i></div>
+      <div id="roomHover" class="glass" hidden aria-hidden="true"></div>
+      <aside id="north" aria-label="Kierunek północy">
+        <svg viewBox="0 0 64 64" fill="none" stroke="currentColor">
+          <circle cx="32" cy="32" r="31" opacity=".34" />
+          <path d="M32 17L25 48L32 41L39 48Z" fill="currentColor" />
+          <path d="M32 19L32 40L38 46Z" stroke="none" fill="#74665b" />
+          <text x="32" y="13" text-anchor="middle" fill="currentColor" stroke="none">N</text>
+        </svg>
+      </aside>
+      <footer>
+        <section id="lightsPanel" aria-label="Oświetlenie" class="glass panel" hidden>
+          <h2>
+            <span id="lightRoom">Salon</span
+            ><button aria-label="Zamknij"><i data-lucide="x"></i></button>
+          </h2>
+          <div id="dimmers"></div>
+          <p id="sunInfo">Popołudnie · Słońce od strony balkonu</p>
+        </section>
+        <section id="settingsPanel" class="glass panel" aria-label="Ustawienia" hidden>
+          <h2>
+            Ustawienia<button aria-label="Zamknij"><i data-lucide="x"></i></button>
+          </h2>
+          <h3>Jakość grafiki</h3>
+          <div class="switch" id="quality">
+            <button>Niska</button><button>Średnia</button><button>Wysoka</button>
+          </div>
+          <h3 id="wallsLabel">Wykończenie ścian</h3>
+          <div class="switch" id="walls" role="group" aria-labelledby="wallsLabel">
+            <button id="paint" aria-pressed="true">Gładka farba</button>
+            <button id="plaster" aria-pressed="false">Tynk zacierany</button>
+          </div>
+          <div id="controls"></div>
+          <button class="reset" id="reset"><i data-lucide="rotate-ccw"></i>Wróć do salonu</button>
+        </section>
+        <section id="vrPanel" class="glass panel" aria-label="Wirtualna rzeczywistość" hidden>
+          <h2>
+            Wirtualna rzeczywistość<button aria-label="Zamknij"><i data-lucide="x"></i></button>
+          </h2>
+          <p id="vrMessage"></p>
+        </section>
+        <nav class="glass" aria-label="Widok i oświetlenie">
+          <button id="walk" aria-pressed="true"><i data-lucide="footprints"></i>Spacer</button>
+          <button id="dollhouse" aria-pressed="false"><i data-lucide="box"></i>Makieta</button>
+          <b></b>
+          <button id="lights" aria-expanded="false" aria-controls="lightsPanel">
+            <i data-lucide="lightbulb"></i>Światła
+          </button>
+          <button
+            id="settings"
+            class="solo"
+            aria-label="Ustawienia"
+            title="Ustawienia"
+            aria-expanded="false"
+            aria-controls="settingsPanel"
+          >
+            <i data-lucide="sliders-horizontal"></i>
+          </button>
+          <b></b>
+          <button id="vr" aria-label="Uruchom VR" title="Uruchom VR">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path
+                d="M5 5.5h14c1.8 0 2.8 1.4 3 3l.7 7c.15 1.7-.85 3-2.7 3h-3c-2.9 0-2.5-3.1-5-3.1s-2.1 3.1-5 3.1H4c-1.85 0-2.85-1.3-2.7-3l.7-7c.2-1.6 1.2-3 3-3Z"
+              /></svg
+            ><span>VR</span>
+          </button>
+        </nav>
+        <div class="tips" aria-hidden="true"></div>
+      </footer>
+    </main>
+  </body>
+</html>
